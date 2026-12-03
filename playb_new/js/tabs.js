@@ -116,7 +116,8 @@
       const ms = (t) => `<li class="bm__item"><img src="assets/ic/coin-toss.svg" alt=""><span class="bm__t t-base-m ellipsis">${t}</span><span class="bm__bdg t-sm-sb">NP</span></li>`;
       const shot = (n) => `<li><img src="assets/shot${n}.webp" alt="게임 스크린샷 ${n}" loading="lazy"></li>`;
       return { tab: null, bar: false, bare: true, html: `<div class="bridge">
-        <div class="bridge__top"><div class="toss-head"><button class="toss-head__back" type="button" data-back="#home" aria-label="뒤로 가기"><img src="assets/ic/arrow-left.svg" alt=""></button><h1 class="toss-head__title ellipsis">한입컷 (게임이름출력)</h1></div>
+        <div class="toss-head"><button class="toss-head__back" type="button" data-back="#home" aria-label="뒤로 가기"><img src="assets/ic/arrow-left.svg" alt=""></button><h1 class="toss-head__title ellipsis">한입컷 (게임이름출력)</h1></div>
+          <div class="bridge__top">
           <div class="bg-card"><div class="bg-card__thumb"><img src="assets/game-thumb.webp" alt=""></div><div class="bg-card__txt"><div><p class="bg-card__title ellipsis">게임타이틀 최대 한 줄까지</p><p class="bg-card__desc t-sm-m">게임소개글 공백포함 12자</p></div><span class="bg-card__chip t-xs-sb">캐주얼</span></div></div></div>
         <div class="tipcard"><div class="tipcard__h"><span class="thumb__mari"><span><img src="assets/mari.webp" alt=""></span></span><p class="t-base-m">마리의 꿀팁</p></div><p class="tipcard__p t-sm-m">게임에만 집중하세요!<br>여러 번 이어서 플레이해도 미션은 한 번에 완료돼요.<br>별도 설치 없이 바로 시작할 수 있고,<br>앱에서 플레이하면 클로버를 2배로 받을 수 있어요!</p></div>
         <section class="bsec"><h2 class="bsec__h t-lg-sb">매일 참여 가능한 미션</h2><ul class="bm">${['1판', '5판', '20판', '50판', '100판'].map((n) => ms(n + ' 플레이하기')).join('')}</ul></section>
