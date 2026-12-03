@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6">
+<title>행운 상자 · 플레이비</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preload" href="assets/luckybox-sprite.webp" as="image">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- 홈 > 보상 애니메이션 (인터스티셜: 페이지 이동 후 광고 → 상자 연출 → 약 2초 뒤 홈으로 전환) -->
+<main class="app" aria-label="행운 상자 열기"></main>
+<div class="rotate t-base-m">세로 화면에서 이용해 주세요</div>
+<script src="js/common.js"></script>
+<script>
+(async function () {
+  'use strict';
+  const S = PB.load();
+  const q = new URLSearchParams(location.search);
+  const idx = q.has('box') ? +q.get('box') : PB.nextIndex(S);
+  if (idx < 0 || S.opened[idx] || S.pending) { location.replace('index.html'); return; }
+  const lucky = PB.mountLucky(true);
+  await PB.showAd('interstitial');          // 페이지 전환 시점의 전면 광고
+  PB.playLuckyBox({ el: lucky, onCovered: () => {
+    S.pending = { idx, amount: PB.pickReward(S) }; PB.save(S);
+    lucky.classList.add('is-white');
+    location.replace('index.html#reward');  // 홈으로 전환 후 보상지급 팝업
+  } });
+})();
+</script>
+</body>
+</html>
