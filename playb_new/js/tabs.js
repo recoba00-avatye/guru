@@ -161,6 +161,7 @@
       window.scrollTo(0, 0);
     }
     current = key; leaving = false;
+    window.dispatchEvent(new Event('pb:route'));
   }
   function go(hash, replace) {
     if (hash === (location.hash || '#home')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -266,6 +267,29 @@
 
   /* 홈 미션 '방문하기' → 게임 탭 */
   window.PBTabs = { go };
+  /* ---------- 홈 화면에 추가 안내 ----------
+     브라우저에서 열었을 때만 홈 탭에 표시. 설치(홈 화면 실행) 후에는 주소창 없이 앱처럼 열려요. */
+  (function install() {
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    document.documentElement.classList.toggle('is-standalone', standalone);
+    if (standalone || window.top !== window || ls.get('playb.installDismissed')) return;
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferred = null;
+    const el = document.createElement('div'); el.className = 'install'; el.hidden = true;
+    const render = () => {
+      el.innerHTML = `<div class="install__card" role="dialog" aria-label="홈 화면에 추가"><img src="icons/icon-192.png" alt=""><p class="install__txt t-sm-m"><b>앱처럼 사용하기</b><span>${deferred ? '홈 화면에 추가하면 주소창 없이 열려요' : ios ? '공유 버튼 → ‘홈 화면에 추가’를 눌러 주세요' : '브라우저 메뉴 → ‘홈 화면에 추가’를 눌러 주세요'}</span></p>${deferred ? '<button class="install__btn t-sm-sb" type="button" data-k="add">추가</button>' : ''}<button class="install__x" type="button" data-k="x" aria-label="닫기"><img src="assets/ic/x-white.svg" alt=""></button></div>`;
+    };
+    const sync = () => { el.hidden = !(location.hash === '' || location.hash === '#home' || location.hash === '#reward'); };
+    el.addEventListener('click', async (e) => {
+      const k = e.target.closest('[data-k]'); if (!k) return;
+      if (k.dataset.k === 'add' && deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r && r.outcome === 'accepted') { el.remove(); return; } render(); return; }
+      ls.set('playb.installDismissed', 1); el.remove();
+    });
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; render(); });
+    window.addEventListener('appinstalled', () => el.remove());
+    window.addEventListener('pb:route', sync);
+    render(); document.body.appendChild(el); setTimeout(sync, 1200);
+  })();
   try { if (localStorage.getItem('playb.gameVisited')) { const d = $('.tab__dot'); if (d) d.remove(); } } catch (e) { /* noop */ }
   route();
 })();
