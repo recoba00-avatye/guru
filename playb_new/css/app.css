@@ -76,9 +76,9 @@ ul{list-style:none}
 .mj__timer-bg{fill:none;stroke:#2cb6d2;stroke-opacity:.2;stroke-width:4}
 .mj__timer-pg{fill:none;stroke:#2cb6d2;stroke-width:4;stroke-dasharray:113.097;stroke-dashoffset:113.097;stroke-linecap:round}
 .mj__top{position:absolute;z-index:30;top:8px;right:8px;display:flex;align-items:center;gap:8px}
-.attend{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.attend{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .attend img{width:24px;height:24px}
-.mj__score{display:flex;align-items:center;height:32px;padding:4px 16px 4px 12px;border-radius:9999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none}
+.mj__score{display:flex;align-items:center;height:40px;padding:8px 16px 8px 12px;border-radius:9999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none}
 .mj__score img{width:24px;height:24px;margin-right:4px;flex:none}
 .mj__score-t{min-width:24px;text-align:center;line-height:1;color:rgba(17,24,39,.9);transition:color .2s ease,transform .2s ease}
 .mj__score-t.is-pulse{color:#1a9bb5;transform:scale(1.2)}
@@ -301,6 +301,9 @@ button.menu__row:active{background:#f9fafb}
 .btn-cta.btn-cta--sub{flex:none;width:auto;padding:0 16px;background:linear-gradient(var(--fill-neutral-weak),var(--fill-neutral-weak)),#fff;color:var(--text-secondary)}
 .fixed-btn .btn-cta.btn-cta--sub{background:var(--fill-neutral-weak)}
 .fixed-btn__row .btn-cta:not(.btn-cta--sub){flex:1 0 0}
+.fixed-btn__row--col{flex-direction:column}
+.fixed-btn__row.fixed-btn__row--col .btn-cta{flex:none;width:100%}
+.btn-cta.btn-cta--line{background:#fff;color:var(--text-playb);box-shadow:inset 0 0 0 1px var(--fill-brand)}
 .btn-cta:disabled:not(.btn-cta--sub){background:var(--fill-neutral-weak);color:var(--text-secondary);-webkit-text-fill-color:var(--text-secondary);opacity:1}
 .dialog__sub{width:100%;margin-top:-16px;color:var(--text-secondary);text-align:center}
 .dialog__btns{display:flex;gap:8px;width:100%}
@@ -330,7 +333,7 @@ button.menu__row:active{background:#f9fafb}
 .complete p{color:var(--text-secondary)}
 
 /* 게임 상세 (브릿지) */
-.bridge{display:flex;flex-direction:column;gap:24px;padding-bottom:calc(128px + var(--safe-b))}
+.bridge{display:flex;flex-direction:column;gap:24px;padding-bottom:calc(272px + var(--safe-b))}
 .bridge__top{display:flex;flex-direction:column;gap:8px}
 .toss-head__title{flex:1 0 0;min-width:0;font-size:18px;line-height:1.2;font-weight:600;color:var(--text-strong)}
 .bg-card{margin:0 16px;display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--bg-lower);border-radius:16px;background:var(--bg-default)}

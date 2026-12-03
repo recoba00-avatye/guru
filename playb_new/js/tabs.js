@@ -69,7 +69,7 @@
 
   /* ---------- 서브 페이지 ---------- */
   const sub = $('#panel-sub');
-  const fixedBtn = (html) => `<div class="fixed-btn"><div class="fixed-btn__fade"></div><div class="fixed-btn__row">${html}</div></div>`;
+  const fixedBtn = (html, mod) => `<div class="fixed-btn"><div class="fixed-btn__fade"></div><div class="fixed-btn__row${mod ? ' fixed-btn__row--' + mod : ''}">${html}</div></div>`;
   const VIEWS = {
     notice() {
       if (sim('noticeError')) return { tab: 'my', bar: true, html: `<div class="page"><div class="page-title"><h2 class="t-lg-sb">공지사항</h2></div>${errCard('공지사항을 불러오지 못했어요.', 'noticeError')}</div>` };
@@ -120,7 +120,7 @@
           <div class="bg-card"><div class="bg-card__thumb"><img src="assets/game-thumb.webp" alt=""></div><div class="bg-card__txt"><div><p class="bg-card__title ellipsis">게임타이틀 최대 한 줄까지</p><p class="bg-card__desc t-sm-m">게임소개글 공백포함 12자</p></div><span class="bg-card__chip t-xs-sb">캐주얼</span></div></div></div>
         <div class="tipcard"><div class="tipcard__h"><span class="thumb__mari"><span><img src="assets/mari.webp" alt=""></span></span><p class="t-base-m">마리의 꿀팁</p></div><p class="tipcard__p t-sm-m">게임에만 집중하세요!<br>여러 번 이어서 플레이해도 미션은 한 번에 완료돼요.<br>별도 설치 없이 바로 시작할 수 있고,<br>앱에서 플레이하면 클로버를 2배로 받을 수 있어요!</p></div>
         <section class="bsec"><h2 class="bsec__h t-lg-sb">매일 참여 가능한 미션</h2><ul class="bm">${['1판', '5판', '20판', '50판', '100판'].map((n) => ms(n + ' 플레이하기')).join('')}</ul></section>
-        <section class="bsec"><h2 class="bsec__h t-lg-sb">스크린샷</h2><ul class="shots">${shot(1)}${shot(2)}${shot(3)}</ul></section></div>${fixedBtn('<button class="btn-cta" type="button" id="playBtn"><span class="t-lg-sb">게임 시작하기</span></button>')}` };
+        <section class="bsec"><h2 class="bsec__h t-lg-sb">스크린샷</h2><ul class="shots">${shot(1)}${shot(2)}${shot(3)}</ul></section></div>${fixedBtn('<button class="btn-cta" type="button" id="playApp"><span class="t-lg-sb">앱으로 플레이하면 보상이 2배!</span></button><button class="btn-cta btn-cta--line" type="button" id="playBtn"><span class="t-lg-sb">웹으로 플레이하기</span></button><button class="btn-cta btn-cta--sub" type="button" data-back="#home"><span class="t-lg-sb">돌아가기</span></button>', 'col')}` };
     },
   };
 
@@ -258,6 +258,8 @@
   const mrew = document.createElement('div'); mrew.className = 'dimmed'; mrew.hidden = true;
   mrew.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mrT"><p class="dialog__title t-xl-sb" id="mrT">미션 보상을 받았어요</p><div class="dialog__inner"><div class="bubble"><p class="t-base-m">10원, 10 클로버가 지급되었어요!</p><img src="assets/ic/tail-down-white.svg" alt=""></div><span class="mari80"><span><img src="assets/mari.webp" alt=""></span></span></div><button class="btn-cta" type="button" id="mrOk"><span class="t-lg-sb">확인했어요</span></button></div>';
   document.body.appendChild(mrew);
+  /* 앱으로 플레이: 실제로는 플레이비 앱 딥링크로 이동 (프로토타입에서는 안내 토스트) */
+  document.addEventListener('click', (e) => { if (e.target.closest('#playApp')) PB.toast('플레이비 앱으로 이동해요 (프로토타입)', { icon: false }); });
   document.addEventListener('click', (e) => { if (e.target.closest('#playBtn')) { play.hidden = false; document.documentElement.style.overflow = 'hidden'; } });
   play.querySelector('.play__close').addEventListener('click', () => { play.hidden = true; document.documentElement.style.overflow = ''; mrew.hidden = false; });
   $('#mrOk', mrew).addEventListener('click', () => {
