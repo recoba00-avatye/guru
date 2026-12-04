@@ -8,7 +8,7 @@
   if (params.get('ad') === 'rewarded' || params.get('ad') === 'normal') S.adMode = 'rewarded';
   else if (params.get('ad') === 'interstitial') S.adMode = 'interstitial';
   PB.save(S);
-  if (params.has('reset') || params.has('ad')) history.replaceState(null, '', location.pathname);
+  if (params.has('reset') || params.has('ad') || params.has('scene')) history.replaceState(null, '', location.pathname);
 
   /* ---------- 게임 리스트 (시안 순서) ---------- */
   const reward = '<div class="reward t-sm-m"><span class="reward__i"><img src="assets/ic/coin.svg" alt="포인트">10</span><span class="reward__sep"></span><span class="reward__i"><img src="assets/ic/clover.svg" alt="클로버">10</span></div>';
@@ -166,17 +166,17 @@
       return;
     }
     /* 일반 AD(보상형): 홈 위에서 광고 → 상자 연출 → 보상 팝업 */
-    setTimeout(async () => {
-      closeArrive();
-      await PB.showAd('rewarded');
-      const lucky = PB.mountLucky(false);
-      PB.playLuckyBox({ el: lucky, onCovered: () => {
-        S.pending = { idx, amount: PB.pickReward(S) }; PB.save(S);
-        showReward();
-        PB.hideLucky(lucky, () => lucky.remove());
-      } });
-    }, 500);
+    setTimeout(() => { closeArrive(); playRewarded(idx, true); }, 500);
   });
+  async function playRewarded(idx, withAd) {
+    if (withAd) await PB.showAd('rewarded');
+    const lucky = PB.mountLucky(false);
+    PB.playLuckyBox({ el: lucky, onCovered: () => {
+      S.pending = { idx, amount: PB.pickReward(S) }; PB.save(S);
+      showReward();
+      PB.hideLucky(lucky, () => lucky.remove());
+    } });
+  }
 
   /* ---------- 보상지급 팝업 ---------- */
   const pop = $('rewardPop');
@@ -199,6 +199,11 @@
     } else showReward();
   }
   window.PBHome = { reload() { S = PB.load(); render(); } };
+  /* 미리보기 씬: 일반 AD 행운상자 연출을 바로 재생 */
+  if (params.get('scene') === 'rewarded') {
+    const withAd = params.get('withad') === '1';
+    setTimeout(() => { const idx = fixSel(); PB.save(S); if (idx != null) playRewarded(idx, withAd); }, 700);
+  }
   /* bfcache 복귀 시 다이얼로그 초기화 */
   window.addEventListener('pageshow', (e) => { if (e.persisted) { S = PB.load(); closeArrive(); render(); } });
 })();

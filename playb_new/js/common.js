@@ -1,7 +1,10 @@
 /* 플레이비 행운 상자 프로토타입 — 공통 모듈 (상태 · 광고 자리표시 · 토스트 · 상자 연출) */
 (function () {
   'use strict';
-  const KEY = 'playb.luckybox.v1';
+  /* 미리보기(preview.html)에서 띄운 씬은 별도 저장소를 써서 실제 앱 진행 상태에 영향을 주지 않음 */
+  try { if (new URLSearchParams(location.search).get('demo') === '1') sessionStorage.setItem('playb.demo', '1'); } catch (e) { /* noop */ }
+  const DEMO = (() => { try { return sessionStorage.getItem('playb.demo') === '1'; } catch (e) { return false; } })();
+  const KEY = DEMO ? 'playb.luckybox.demo.v1' : 'playb.luckybox.v1';
   /* 레벨별 상자 1개당 필요한 클로버, 레벨당 보드 수 (기획안 운영 설정값 자리) */
   const LEVELS = [
     { cpb: 50, rewards: [[1, .6], [2, .3], [3, .1]] },
@@ -113,6 +116,16 @@
       setTimeout(() => opts.onCovered && opts.onCovered(), 1100);
     }
   }
+  /* 버튼을 누르기 전 대기: 1프레임(닫힌 상자)에서 '움찔'(1초)을 0.8초 쉬며 반복. 반환값을 호출하면 멈춤 */
+  function idleLucky(el) {
+    const box = el.querySelector('.lucky__box');
+    el.classList.remove('is-bloom', 'is-out', 'is-white'); el.classList.add('is-on'); setFrame(box, 0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+    let stopped = false, t = 0;
+    const run = () => { if (stopped) return; box.classList.remove('is-pop'); void box.offsetWidth; box.classList.add('is-pop'); t = setTimeout(run, 1800); };
+    run();
+    return () => { stopped = true; clearTimeout(t); box.classList.remove('is-pop'); };
+  }
   function hideLucky(el, done) {
     el.classList.add('is-out');
     setTimeout(() => { el.classList.remove('is-on', 'is-out', 'is-bloom'); done && done(); }, 520);
@@ -154,5 +167,5 @@
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 
-  window.PB = { load, save, reset, cpb, cap, unlocked, nextIndex, pickReward, applyOpen, toast, showAd, mountLucky, playLuckyBox, hideLucky, BOX_COUNT, LEVELS };
+  window.PB = { load, save, reset, cpb, cap, unlocked, nextIndex, pickReward, applyOpen, toast, showAd, mountLucky, playLuckyBox, idleLucky, hideLucky, DEMO, BOX_COUNT, LEVELS };
 })();

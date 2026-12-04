@@ -16,24 +16,35 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<!-- 홈 > 보상 애니메이션 (인터스티셜: 페이지 이동 후 광고 → 상자 연출 → 약 2초 뒤 홈으로 전환) -->
+<!-- 홈 > 보상 애니메이션 (인터스티셜: 페이지 이동 시 광고 → 행운상자 페이지(움찔 반복) → '터치하고 행운상자 열기' → 상자 연출 → 홈 보상 팝업) -->
 <main class="app" aria-label="행운 상자 열기"></main>
 <div class="rotate t-base-m">세로 화면에서 이용해 주세요</div>
 <script src="js/common.js"></script>
 <script>
 (async function () {
   'use strict';
-  const S = PB.load();
   const q = new URLSearchParams(location.search);
+  const S = q.has('reset') ? PB.reset() : PB.load();
   const idx = q.has('box') ? +q.get('box') : PB.nextIndex(S);
   if (idx < 0 || S.opened[idx] || S.pending) { location.replace('index.html'); return; }
   const lucky = PB.mountLucky(true);
-  await PB.showAd('interstitial');          // 페이지 전환 시점의 전면 광고
-  PB.playLuckyBox({ el: lucky, onCovered: () => {
-    S.pending = { idx, amount: PB.pickReward(S) }; PB.save(S);
-    lucky.classList.add('is-white');
-    location.replace('index.html#reward');  // 홈으로 전환 후 보상지급 팝업
-  } });
+  // 미리보기 씬(scene=1)은 광고 없이 바로 상자 페이지, withad=1이면 광고부터
+  if (!q.has('scene') || q.get('withad') === '1') await PB.showAd('interstitial');   // 페이지 전환 시점의 전면 광고
+
+  /* 버튼을 누르기 전: 닫힌 상자가 '움찔'을 반복 */
+  lucky.insertAdjacentHTML('beforeend', '<div class="lucky__cta"><div class="fixed-btn__fade"></div><div class="fixed-btn__row"><button class="btn-cta" type="button" id="openBox"><span class="t-lg-sb">터치하고 행운상자 열기</span></button></div></div>');
+  const stopIdle = PB.idleLucky(lucky);
+  const cta = lucky.querySelector('.lucky__cta'), btn = lucky.querySelector('#openBox');
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+    btn.disabled = true; cta.classList.add('is-hide'); stopIdle();
+    /* 누른 뒤: 기존 연출 그대로 (움찔 1초 → 열림 → 빛이 화면을 덮음 → 홈 보상 팝업) */
+    PB.playLuckyBox({ el: lucky, onCovered: () => {
+      S.pending = { idx, amount: PB.pickReward(S) }; PB.save(S);
+      lucky.classList.add('is-white');
+      location.replace('index.html#reward');  // 홈으로 전환 후 보상지급 팝업
+    } });
+  });
 })();
 </script>
 </body>

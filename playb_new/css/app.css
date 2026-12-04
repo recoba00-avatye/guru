@@ -449,7 +449,8 @@ button.menu__row:active{background:#f9fafb}
   .toast{max-width:568px}
 }
 @media (prefers-reduced-motion:reduce){
-  .lucky__box.is-pop,}
+  .lucky__box.is-pop{animation:none}
+}
 .grid4 a,.recent__list a{display:block}
 
 .card-row__full{color:var(--text-primary);width:100%}
@@ -517,3 +518,8 @@ button.menu__row:active{background:#f9fafb}
 .install__btn{flex:none;height:32px;padding:0 12px;border-radius:9999px;background:var(--fill-brand);color:#fff}
 .install__x{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
 .install__x img{width:20px;height:20px}
+
+/* ---------- 인터스티셜 행운상자 페이지: 하단 '터치하고 행운상자 열기' ---------- */
+.lucky__cta{position:absolute;left:0;right:0;bottom:0;z-index:3;max-width:var(--maxw);margin:0 auto;transition:opacity .2s ease}
+.lucky__cta.is-hide{opacity:0;pointer-events:none}
+.lucky__cta .fixed-btn__row{background:var(--bg-lower)}

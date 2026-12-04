@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e5e7eb">
+<title>행운상자 씬 미리보기 · 플레이비</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+@font-face{font-family:Pretendard;font-weight:500;font-display:swap;src:url(fonts/Pretendard-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.subset.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;font-display:swap;src:url(fonts/Pretendard-Bold.subset.woff2) format('woff2')}
+:root{--brand:#2cb6d2;--text-strong:#111827;--text-secondary:rgba(31,41,55,.7);--text-tertiary:rgba(31,41,55,.6);--line:rgba(17,24,39,.08);--weak:rgba(55,65,81,.05)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:500;color:var(--text-strong);background:#e5e7eb;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.pv{display:flex;min-height:100%}
+/* 왼쪽: 기기 미리보기 */
+.pv__stage{flex:1 0 0;min-width:0;display:flex;align-items:center;justify-content:center;padding:24px}
+.pv__device{position:relative;width:calc(360px * var(--s,1));height:calc(780px * var(--s,1));flex:none}
+.pv__device iframe{position:absolute;left:0;top:0;width:360px;height:780px;border:0;border-radius:32px;background:#f3f4f6;transform:scale(var(--s,1));transform-origin:0 0;box-shadow:0 0 0 10px #111827,0 24px 60px rgba(17,24,39,.25)}
+/* 오른쪽: 설정 */
+.pv__panel{flex:none;width:340px;display:flex;flex-direction:column;gap:24px;padding:32px 24px;background:#fff;border-left:1px solid var(--line);overflow-y:auto}
+.pv__panel h1{font-size:20px;font-weight:700;line-height:1.4}
+.pv__panel h1 small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--text-tertiary)}
+.pv__sec{display:flex;flex-direction:column;gap:10px}
+.pv__sec h2{font-size:13px;font-weight:600;color:var(--text-tertiary)}
+.pv__seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--weak)}
+.pv__seg button{height:40px;border-radius:9px;font-size:15px;font-weight:600;color:var(--text-secondary)}
+.pv__seg button[aria-checked="true"]{background:#fff;color:#1a9bb5;box-shadow:0 1px 3px rgba(55,65,81,.12)}
+.pv__desc{font-size:14px;line-height:1.5;color:var(--text-secondary)}
+.pv__check{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.pv__check input{width:18px;height:18px;accent-color:var(--brand)}
+.pv__steps{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.pv__steps li{position:relative;padding:10px 12px 10px 40px;border-radius:12px;background:var(--weak);font-size:14px;line-height:1.45;color:var(--text-secondary);counter-increment:s}
+.pv__steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:20px;height:20px;border-radius:50%;background:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;color:var(--text-tertiary)}
+.pv__steps li.is-start{background:rgba(44,182,210,.12);color:var(--text-strong)}
+.pv__steps li.is-start::before{background:var(--brand);color:#fff}
+.pv__steps li.is-off{opacity:.45}
+.pv__btns{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.pv__replay{height:52px;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:600}
+.pv__link{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:var(--weak);color:var(--text-secondary);font-size:14px;font-weight:600;text-decoration:none}
+@media (max-width:860px){
+  .pv{flex-direction:column}
+  .pv__panel{width:auto;border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="pv">
+  <main class="pv__stage" aria-label="미리보기 화면">
+    <div class="pv__device" id="device"><iframe id="frame" title="행운상자 씬"></iframe></div>
+  </main>
+  <aside class="pv__panel" aria-label="미리보기 설정">
+    <h1>행운상자 씬 미리보기<small>광고 타입별 상자 열기 연출</small></h1>
+    <section class="pv__sec">
+      <h2>광고 타입</h2>
+      <div class="pv__seg" role="radiogroup" aria-label="광고 타입">
+        <button type="button" role="radio" data-type="interstitial">인터스티셜</button>
+        <button type="button" role="radio" data-type="rewarded">일반 AD</button>
+      </div>
+      <p class="pv__desc" id="desc"></p>
+    </section>
+    <section class="pv__sec">
+      <h2>옵션</h2>
+      <label class="pv__check"><input type="checkbox" id="withAd">광고 화면부터 보기</label>
+    </section>
+    <section class="pv__sec">
+      <h2>흐름</h2>
+      <ol class="pv__steps" id="steps"></ol>
+    </section>
+    <div class="pv__btns">
+      <button class="pv__replay" type="button" id="replay">처음부터 다시 보기</button>
+      <a class="pv__link" id="openNew" href="#" target="_blank" rel="noopener">새 창에서 열기</a>
+    </div>
+  </aside>
+</div>
+<script>
+(function () {
+  'use strict';
+  const SCENES = {
+    interstitial: {
+      desc: '행운상자 페이지가 따로 있어요. 버튼을 누르기 전에는 닫힌 상자가 움찔하는 것을 반복하고, 누르면 상자가 열려요.',
+      steps: ['홈 ‘받기’ → 행운상자 도착 다이얼로그', '전면 광고 (페이지 이동)', '행운상자 페이지 — 닫힌 상자가 움찔 반복', '‘터치하고 행운상자 열기’ → 상자가 열리며 빛이 화면을 덮음', '홈으로 돌아와 보상지급 팝업'],
+      start: 2,
+      src: (ad) => `open.html?demo=1&reset=1&scene=1${ad ? '&withad=1' : ''}`,
+    },
+    rewarded: {
+      desc: '홈 화면 위에서 바로 상자 연출이 이어져요. 현재 작업된 연출 그대로예요.',
+      steps: ['홈 ‘받기’ → 행운상자 도착 다이얼로그', '보상형 광고 (홈 위)', '홈 위에서 상자 연출 — 움찔 1초 → 열림 → 빛이 화면을 덮음', '보상지급 팝업'],
+      start: 2,
+      src: (ad) => `index.html?demo=1&reset=1&scene=rewarded${ad ? '&withad=1' : ''}`,
+    },
+  };
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  let type = SCENES[q.get('type')] ? q.get('type') : 'interstitial';
+  const withAd = $('withAd'); withAd.checked = q.get('ad') === '1';
+
+  function render() {
+    const sc = SCENES[type], ad = withAd.checked, start = ad ? sc.start - 1 : sc.start;
+    document.querySelectorAll('.pv__seg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.type === type)));
+    $('desc').textContent = sc.desc;
+    $('steps').innerHTML = sc.steps.map((t, i) => `<li class="${i === start ? 'is-start' : i < start ? 'is-off' : ''}">${t}${i === start ? ' <b>← 여기서 시작</b>' : ''}</li>`).join('');
+    const src = sc.src(ad);
+    $('openNew').href = src;
+    $('frame').src = src + '&t=' + Date.now();
+    history.replaceState(null, '', `?type=${type}${ad ? '&ad=1' : ''}`);
+  }
+  document.querySelector('.pv__seg').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b || b.dataset.type === type) return; type = b.dataset.type; render(); });
+  withAd.addEventListener('change', render);
+  $('replay').addEventListener('click', render);
+
+  /* 화면 높이에 맞춰 기기 미리보기 축소 */
+  function fit() {
+    const narrow = matchMedia('(max-width:860px)').matches;
+    const availH = window.innerHeight - 48, availW = (narrow ? window.innerWidth : window.innerWidth - 340) - 48;
+    const s = Math.min(1, availH / 780, availW / 360);
+    $('device').style.setProperty('--s', narrow ? Math.min(1, availW / 360) : Math.max(.5, s));
+  }
+  window.addEventListener('resize', fit); fit();
+  render();
+})();
+</script>
+</body>
+</html>
