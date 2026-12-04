@@ -4,6 +4,9 @@
   /* 미리보기(preview.html)에서 띄운 씬은 별도 저장소를 써서 실제 앱 진행 상태에 영향을 주지 않음 */
   try { if (new URLSearchParams(location.search).get('demo') === '1') sessionStorage.setItem('playb.demo', '1'); } catch (e) { /* noop */ }
   const DEMO = (() => { try { return sessionStorage.getItem('playb.demo') === '1'; } catch (e) { return false; } })();
+  /* 미리보기에서 '광고 화면 보기'를 끈 경우 광고 자리를 건너뜀 */
+  try { const sk = new URLSearchParams(location.search).get('skipad'); if (sk === '1') sessionStorage.setItem('playb.skipad', '1'); else if (sk === '0') sessionStorage.removeItem('playb.skipad'); } catch (e) { /* noop */ }
+  const SKIP_AD = DEMO && (() => { try { return sessionStorage.getItem('playb.skipad') === '1'; } catch (e) { return false; } })();
   const KEY = DEMO ? 'playb.luckybox.demo.v1' : 'playb.luckybox.v1';
   /* 레벨별 상자 1개당 필요한 클로버, 레벨당 보드 수 (기획안 운영 설정값 자리) */
   const LEVELS = [
@@ -69,6 +72,7 @@
   /* ---------- 광고 (SDK 자리 표시) ----------
      type: 'interstitial' | 'rewarded'. 실제 앱에서는 Apps in Toss 광고 SDK 호출로 교체 */
   function showAd(type) {
+    if (SKIP_AD) return Promise.resolve({ rewarded: type === 'rewarded' });
     return new Promise((resolve) => {
       const el = document.createElement('div'); el.className = 'ad'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '광고');
       el.innerHTML = `<span class="ad__type t-xs-m">${type === 'rewarded' ? '보상형 광고' : '전면 광고'}</span><p class="ad__label">AD</p><button class="ad__ctrl t-sm-sb" type="button" disabled></button>`;
