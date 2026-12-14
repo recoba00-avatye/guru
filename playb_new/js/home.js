@@ -133,6 +133,30 @@
     if (cancelled) { stopAnim(); resetTimer(); msg.style.opacity = '1'; return; } // 스크롤 등으로 취소되면 조용히 원복
     clearInterval(timer); timer = null; result(false);
   }
+  /* ---------- 상단 출석하기 ----------
+     출석 전: 달력 아이콘 통통 + 빨간 점 / 누르면 광고 → 출석 완료(회색 달력, 한 번 톡) · 하루 1회 */
+  const attendBtn = $('attendBtn');
+  const ATT_KEY = PB.DEMO ? 'playb.attend.demo.v1' : 'playb.attend.v1';
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  if (params.has('reset')) { try { localStorage.removeItem(ATT_KEY); } catch (e) { /* noop */ } }
+  const attended = () => { try { return localStorage.getItem(ATT_KEY) === today(); } catch (e) { return false; } };
+  function renderAttend(pop) {
+    const done = attended();
+    attendBtn.classList.toggle('is-done', done);
+    attendBtn.querySelector('.attend__ic').src = done ? 'assets/ic/attend-done.svg' : 'assets/ic/attend.svg';
+    attendBtn.setAttribute('aria-label', done ? '출석완료' : '출석하기');
+    if (pop && done) { attendBtn.classList.remove('is-pop'); void attendBtn.offsetWidth; attendBtn.classList.add('is-pop'); }
+  }
+  renderAttend(false);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAttend(false); });  // 자정 지나면 다시 출석 전
+  attendBtn.addEventListener('click', async () => {
+    if (attended()) { PB.toast('오늘은 이미 출석했어요', { icon: false }); return; }
+    if (attendBtn.dataset.busy) return; attendBtn.dataset.busy = '1';
+    await PB.showAd('rewarded');
+    try { localStorage.setItem(ATT_KEY, today()); } catch (e) { /* noop */ }
+    delete attendBtn.dataset.busy;
+    renderAttend(true); PB.toast('출석했어요', { icon: false });
+  });
   mj.addEventListener('pointerdown', (e) => { if (e.button > 0 || e.target.closest('.attend')) return; start(); });
   window.addEventListener('pointerup', () => end(false));
   window.addEventListener('pointercancel', () => end(true));
