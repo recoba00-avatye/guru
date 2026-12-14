@@ -66,7 +66,6 @@
     fill.style.width = fillWidth(gauge.clientWidth) + 'px';
     $('getBtn').disabled = S.complete || PB.nextIndex(S) < 0;
     $('caption').textContent = caption();
-    if ($('mjScore')) $('mjScore').textContent = S.clovers.toLocaleString();
   }
   new ResizeObserver(render).observe(gauge);
   render();
@@ -84,14 +83,13 @@
      · 낮/밤: 실제 시각 기준 12시간씩 — 06:00~17:59 낮, 18:00~05:59 밤 */
   const TIMER_MISSION = true, DURATION = 3000, CIRC = 113.097;
   const mj = $('mj'), msg = $('mjMsg'), mjPop = $('mjPop'), popImg = $('mjPopImg');
-  const tBadge = $('mjTimer'), tText = $('mjTimerT'), tPg = $('mjTimerPg'), score = $('mjScore');
+  const tBadge = $('mjTimer'), tText = $('mjTimerT'), tPg = $('mjTimerPg');
   tBadge.classList.toggle('is-on', TIMER_MISSION);
   function applyDayNight() { const h = new Date().getHours(); mj.classList.toggle('is-night', h >= 18 || h < 6); }
   applyDayNight(); setInterval(applyDayNight, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) applyDayNight(); });
 
   let holding = false, done = false, timer = null;
-  function pulse() { score.classList.add('is-pulse'); setTimeout(() => score.classList.remove('is-pulse'), 250); }
   function addClover(n) {
     if (S.complete) return 0;
     const add = Math.min(n, PB.cap(S) - S.clovers); if (add <= 0) return 0;
@@ -107,7 +105,7 @@
     mjPop.classList.add('is-on'); done = true;
     if (ok) {
       const add = addClover(PB.cpb(S));
-      if (add) { pulse(); PB.toast(`미션 성공! 클로버 ${add}개 받았어요`); }
+      if (add) { PB.toast(`미션 성공! 클로버 ${add}개 받았어요`); }
       else if (!S.complete) PB.toast('클로버가 가득 찼어요. 먼저 상자를 열어요', { icon: false });
     }
   }
@@ -115,7 +113,7 @@
     if (done) { hidePop(); return; }
     if (holding) return;
     holding = true; msg.style.opacity = '0';
-    if (addClover(1)) pulse();
+    addClover(1);
     mj.classList.add('playing'); mj.classList.remove('paused-anim');
     if (!TIMER_MISSION) return;
     const t0 = Date.now(); clearInterval(timer);
@@ -144,7 +142,7 @@
     const done = attended();
     attendBtn.classList.toggle('is-done', done);
     attendBtn.querySelector('.attend__ic').src = done ? 'assets/ic/attend-done.svg' : 'assets/ic/attend.svg';
-    attendBtn.setAttribute('aria-label', done ? '출석완료' : '출석하기');
+    attendBtn.querySelector('.attend__t').textContent = done ? '출석완료' : '출석하기';
     if (pop && done) { attendBtn.classList.remove('is-pop'); void attendBtn.offsetWidth; attendBtn.classList.add('is-pop'); }
   }
   renderAttend(false);

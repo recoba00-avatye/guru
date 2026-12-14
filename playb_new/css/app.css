@@ -79,13 +79,16 @@ ul{list-style:none}
 .mj__timer-bg{fill:none;stroke:#2cb6d2;stroke-opacity:.2;stroke-width:4}
 .mj__timer-pg{fill:none;stroke:#2cb6d2;stroke-width:4;stroke-dasharray:113.097;stroke-dashoffset:113.097;stroke-linecap:round}
 .mj__top{position:absolute;z-index:30;top:8px;right:8px;display:flex;align-items:center;gap:8px}
-.attend{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .1s ease}
+.attend{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:40px;padding:4px 16px 4px 12px;border-radius:9999px;background:var(--bg-default);transition:transform .1s ease,background-color .2s ease}
+.attend__t{color:rgba(17,24,39,.9);white-space:nowrap;transition:color .2s ease}
+.attend.is-done{background:var(--bg-lower)}
+.attend.is-done .attend__t{color:rgba(31,41,55,.5)}
 .attend:active{transform:scale(.96)}
 .attend__ic{width:24px;height:24px;transform-origin:50% 85%}
 /* 출석 전: 달력 아이콘만 4px 통통 (0.45초 튐 + 1.75초 쉼) + 빨간 점 */
 .attend:not(.is-done) .attend__ic{animation:attendHop 2.2s cubic-bezier(.3,1.5,.5,1) infinite}
 @keyframes attendHop{0%,20.5%,100%{transform:none}10%{transform:translateY(-4px) scale(1.06)}}
-.attend__dot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#f04452;box-shadow:0 0 0 1.5px #fff}
+.attend__dot{position:absolute;top:5px;left:31px;width:6px;height:6px;border-radius:50%;background:#f04452;box-shadow:0 0 0 1.5px #fff}
 .attend.is-done .attend__dot{display:none}
 /* 출석 완료 전환: 한 번 '톡' */
 .attend.is-pop .attend__ic{animation:attendPop .3s ease-out}
@@ -93,10 +96,6 @@ ul{list-style:none}
 /* 마리 꾹 누르기·미션 결과·팝업·광고·상자 연출 중에는 잠시 멈춤 */
 .mj.playing .attend__ic,.mj:has(.mj__pop.is-on) .attend__ic,body:has(.dimmed:not([hidden])) .attend__ic,body:has(.ad) .attend__ic,body:has(.lucky.is-on) .attend__ic{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.attend .attend__ic{animation:none!important}}
-.mj__score{display:flex;align-items:center;height:40px;padding:8px 16px 8px 12px;border-radius:9999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none}
-.mj__score img{width:24px;height:24px;margin-right:4px;flex:none}
-.mj__score-t{min-width:24px;text-align:center;line-height:1;color:rgba(17,24,39,.9);transition:color .2s ease,transform .2s ease}
-.mj__score-t.is-pulse{color:#1a9bb5;transform:scale(1.2)}
 .mj__char{position:absolute;z-index:3;left:50%;bottom:8%;transform:translateX(-50%) translateY(-16px)}
 .mj__depth{transform-origin:50% 100%;transform:scale(.7)}
 .mj__tilt{transform-origin:50% 100%}
