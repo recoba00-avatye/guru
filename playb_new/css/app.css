@@ -85,9 +85,10 @@ ul{list-style:none}
 .attend.is-done .attend__t{color:rgba(31,41,55,.5)}
 .attend:active{transform:scale(.96)}
 .attend__ic{flex:none;width:24px;height:24px;transform-origin:50% 85%}
-/* 출석 전: 달력 아이콘이 쉬지 않고 1.5초 주기로 4px 통통 (크기 변화 없이 위아래만 · 올라갈 땐 감속, 떨어질 땐 가속) + 빨간 점 */
-.attend:not(.is-done) .attend__ic{animation:attendHop 1.5s infinite}
-@keyframes attendHop{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.33,.75,.5,1)}50%{transform:translateY(-4px);animation-timing-function:cubic-bezier(.5,0,.67,.25)}100%{transform:translateY(0)}}
+/* 출석 전: 달력 아이콘이 공처럼 튕김 (1.5초 주기: 4px → 2px → 1px → 0.4px 잦아들다 다시 4px, 쉬는 구간 없음)
+   상승은 감속·하강은 가속(포물선), 바닥에서 바로 반등 · 크기 변화 없음 + 빨간 점 */
+.attend:not(.is-done) .attend__ic{animation:attendHop 1.50s infinite}
+@keyframes attendHop{0.00%{transform:translateY(0px);animation-timing-function:cubic-bezier(.333,.667,.667,1)}20.67%{transform:translateY(-4px);animation-timing-function:cubic-bezier(.333,0,.667,.333)}41.33%{transform:translateY(0px);animation-timing-function:cubic-bezier(.333,.667,.667,1)}56.00%{transform:translateY(-2px);animation-timing-function:cubic-bezier(.333,0,.667,.333)}70.67%{transform:translateY(0px);animation-timing-function:cubic-bezier(.333,.667,.667,1)}81.00%{transform:translateY(-1px);animation-timing-function:cubic-bezier(.333,0,.667,.333)}91.33%{transform:translateY(0px);animation-timing-function:cubic-bezier(.333,.667,.667,1)}95.67%{transform:translateY(-0.4px);animation-timing-function:cubic-bezier(.333,0,.667,.333)}100%{transform:translateY(0)}}
 .attend__dot{position:absolute;top:5px;left:31px;width:6px;height:6px;border-radius:50%;background:#f04452;box-shadow:0 0 0 1.5px #fff}
 .attend.is-done .attend__dot{display:none}
 /* 출석 완료 전환: 한 번 '톡' */
