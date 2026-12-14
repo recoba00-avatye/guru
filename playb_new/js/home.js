@@ -132,12 +132,11 @@
     clearInterval(timer); timer = null; result(false);
   }
   /* ---------- 상단 출석하기 ----------
-     출석 전: 달력 아이콘 통통 + 빨간 점 / 누르면 광고 → 출석 완료(회색 달력, 한 번 톡) · 하루 1회 */
+     출석 전: 달력 아이콘 통통 + 빨간 점 / 누르면 광고 → 출석 완료(회색 달력, 한 번 톡) · 진입할 때마다 미출석으로 초기화 */
   const attendBtn = $('attendBtn');
-  const ATT_KEY = PB.DEMO ? 'playb.attend.demo.v1' : 'playb.attend.v1';
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  if (params.has('reset')) { try { localStorage.removeItem(ATT_KEY); } catch (e) { /* noop */ } }
-  const attended = () => { try { return localStorage.getItem(ATT_KEY) === today(); } catch (e) { return false; } };
+  /* 앱에 들어올 때마다 미출석 상태로 시작 (저장하지 않음) */
+  let attendDone = false;
+  const attended = () => attendDone;
   function renderAttend(pop) {
     const done = attended();
     attendBtn.classList.toggle('is-done', done);
@@ -146,12 +145,11 @@
     if (pop && done) { attendBtn.classList.remove('is-pop'); void attendBtn.offsetWidth; attendBtn.classList.add('is-pop'); }
   }
   renderAttend(false);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAttend(false); });  // 자정 지나면 다시 출석 전
   attendBtn.addEventListener('click', async () => {
     if (attended()) { PB.toast('오늘은 이미 출석했어요', { icon: false }); return; }
     if (attendBtn.dataset.busy) return; attendBtn.dataset.busy = '1';
     await PB.showAd('rewarded');
-    try { localStorage.setItem(ATT_KEY, today()); } catch (e) { /* noop */ }
+    attendDone = true;
     delete attendBtn.dataset.busy;
     renderAttend(true); PB.toast('출석했어요', { icon: false });
   });

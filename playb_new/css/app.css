@@ -79,12 +79,12 @@ ul{list-style:none}
 .mj__timer-bg{fill:none;stroke:#2cb6d2;stroke-opacity:.2;stroke-width:4}
 .mj__timer-pg{fill:none;stroke:#2cb6d2;stroke-width:4;stroke-dasharray:113.097;stroke-dashoffset:113.097;stroke-linecap:round}
 .mj__top{position:absolute;z-index:30;top:8px;right:8px;display:flex;align-items:center;gap:8px}
-.attend{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:40px;padding:4px 16px 4px 12px;border-radius:9999px;background:var(--bg-default);transition:transform .1s ease,background-color .2s ease}
-.attend__t{color:rgba(17,24,39,.9);white-space:nowrap;transition:color .2s ease}
+.attend{position:relative;flex:none;display:flex;align-items:center;justify-content:center;min-width:105px;height:40px;padding:4px 16px 4px 12px;border-radius:9999px;background:var(--bg-default);transition:transform .1s ease,background-color .2s ease}
+.attend__t{display:block;flex:none;min-width:49px;margin-left:4px;font-family:var(--font);font-size:14px;line-height:20px;font-weight:600;letter-spacing:0;text-align:center;color:rgba(17,24,39,.9);white-space:nowrap;transition:color .2s ease}
 .attend.is-done{background:var(--bg-lower)}
 .attend.is-done .attend__t{color:rgba(31,41,55,.5)}
 .attend:active{transform:scale(.96)}
-.attend__ic{width:24px;height:24px;transform-origin:50% 85%}
+.attend__ic{flex:none;width:24px;height:24px;transform-origin:50% 85%}
 /* 출석 전: 달력 아이콘만 4px 통통 (0.45초 튐 + 1.75초 쉼) + 빨간 점 */
 .attend:not(.is-done) .attend__ic{animation:attendHop 2.2s cubic-bezier(.3,1.5,.5,1) infinite}
 @keyframes attendHop{0%,20.5%,100%{transform:none}10%{transform:translateY(-4px) scale(1.06)}}
