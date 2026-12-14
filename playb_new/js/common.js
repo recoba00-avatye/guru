@@ -167,8 +167,38 @@
   }
 
   /* 서비스 워커 */
+  /* ---------- PWA 업데이트 ----------
+     새 버전(sw.js의 VERSION 변경)이 설치되면 하단에 '새 버전이 있어요 · 업데이트하기' 토스트.
+     누르면 새 서비스 워커로 교체하고 새로고침해 최신 파일로 다시 열림.
+     앱으로 돌아올 때마다·30분마다 새 버전 확인 */
+  let updating = false;
+  function showUpdate(worker) {
+    if (!worker || document.querySelector('.upd')) return;
+    const w = document.createElement('div'); w.className = 'upd';
+    w.innerHTML = '<div class="toast toast--update" role="status"><div class="toast__msg"><p class="t-sm-m">새 버전이 있어요</p></div><button class="toast__act t-sm-sb" type="button">업데이트하기</button></div>';
+    document.body.appendChild(w);
+    const btn = w.querySelector('.toast__act');
+    btn.addEventListener('click', () => {
+      if (updating) return; updating = true;
+      btn.disabled = true; btn.textContent = '업데이트 중…';
+      worker.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(() => location.reload(), 4000);   // controllerchange가 오지 않는 경우 대비
+    });
+  }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing; if (!nw) return;
+          nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw); });
+        });
+        const check = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+        setInterval(check, 30 * 60 * 1000);
+      }).catch(() => {});
+    });
   }
 
   window.PB = { load, save, reset, cpb, cap, unlocked, nextIndex, pickReward, applyOpen, toast, showAd, mountLucky, playLuckyBox, idleLucky, hideLucky, DEMO, BOX_COUNT, LEVELS };

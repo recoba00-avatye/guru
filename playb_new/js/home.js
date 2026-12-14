@@ -132,7 +132,8 @@
     clearInterval(timer); timer = null; result(false);
   }
   /* ---------- 상단 출석하기 ----------
-     출석 전: 달력 아이콘 통통 + 빨간 점 / 누르면 광고 → 출석 완료(회색 달력, 한 번 톡) · 진입할 때마다 미출석으로 초기화 */
+     출석 전: 달력 아이콘 통통 + 빨간 점 / 누르면 출석 페이지로 이동 → 돌아오면 출석 완료(회색 달력, 한 번 톡) + 토스트
+     출석 완료 후 누르면 토스트만 · 진입할 때마다 미출석으로 초기화 */
   const attendBtn = $('attendBtn');
   /* 앱에 들어올 때마다 미출석 상태로 시작 (저장하지 않음) */
   let attendDone = false;
@@ -145,13 +146,23 @@
     if (pop && done) { attendBtn.classList.remove('is-pop'); void attendBtn.offsetWidth; attendBtn.classList.add('is-pop'); }
   }
   renderAttend(false);
+  /* 출석 페이지 (자리 표시) — 실제 앱에서는 출석체크 페이지로 이동. 뒤로 가기로 돌아오면 출석 완료 처리 */
+  function openAttendPage() {
+    return new Promise((resolve) => {
+      const el = document.createElement('div'); el.className = 'ad ad--page'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '출석체크 페이지');
+      el.innerHTML = '<div class="ad__head"><button class="ad__back" type="button" aria-label="뒤로 가기"><img src="assets/ic/arrow-left.svg" alt=""></button><span class="t-lg-sb">출석체크</span></div><p class="ad__label">출석 페이지</p><p class="ad__sub t-sm-m">실제 출석체크 페이지로 이동하는 자리예요</p>';
+      document.body.appendChild(el);
+      el.querySelector('.ad__back').addEventListener('click', () => { el.remove(); resolve(); });
+    });
+  }
+  const ATTEND_DONE_MSG = '출석완료! 내일 출석 시 NP 받아요';
   attendBtn.addEventListener('click', async () => {
-    if (attended()) { PB.toast('오늘은 이미 출석했어요', { icon: false }); return; }
+    if (attended()) { PB.toast(ATTEND_DONE_MSG, { icon: false }); return; }
     if (attendBtn.dataset.busy) return; attendBtn.dataset.busy = '1';
-    await PB.showAd('rewarded');
+    await openAttendPage();
     attendDone = true;
     delete attendBtn.dataset.busy;
-    renderAttend(true); PB.toast('출석했어요', { icon: false });
+    renderAttend(true); PB.toast(ATTEND_DONE_MSG, { icon: false });
   });
   mj.addEventListener('pointerdown', (e) => { if (e.button > 0 || e.target.closest('.attend')) return; start(); });
   window.addEventListener('pointerup', () => end(false));

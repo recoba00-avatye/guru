@@ -403,6 +403,11 @@ button.menu__row:active{background:#f9fafb}
 .toast__msg img{width:24px;height:24px}
 .toast__x{width:20px;height:20px}
 .toast__x img{width:20px;height:20px}
+.upd{position:fixed;z-index:61;left:0;right:0;bottom:calc(var(--tab-h) + var(--safe-bar) + 12px);max-width:var(--maxw);margin:0 auto;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.toast--update{gap:12px;padding:8px 8px 8px 20px}
+.toast__act{height:36px;padding:0 14px;border-radius:9999px;background:var(--fill-brand);color:#fff;white-space:nowrap}
+.toast__act:disabled{opacity:.7}
+body:has(.upd) .install{display:none}
 @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
 
@@ -427,6 +432,11 @@ button.menu__row:active{background:#f9fafb}
 .ad__ctrl{position:absolute;top:calc(var(--safe-t) + 12px);right:12px;display:flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff}
 .ad__ctrl img{width:20px;height:20px}
 .ad__type{position:absolute;top:calc(var(--safe-t) + 18px);left:16px;color:rgba(255,255,255,.5)}
+.ad--page{background:var(--bg-lower);color:var(--text-strong);align-content:center;gap:8px}
+.ad--page .ad__label{color:rgba(31,41,55,.35)}
+.ad__sub{color:var(--text-tertiary)}
+.ad__head{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:16px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 16px 0;max-width:var(--maxw);margin:0 auto}
+.ad__back{width:24px;height:24px}.ad__back img{width:24px;height:24px}
 
 /* Lucky Box Dimed (18270:78216) + 상자 연출 */
 .lucky{position:fixed;inset:0;z-index:70;display:none;transition:opacity .5s cubic-bezier(.33,0,.2,1)}
