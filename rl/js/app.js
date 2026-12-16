@@ -29,7 +29,7 @@
   const state = {
     tickets: store.get('tickets', 12),
     total: store.get('total', 148),
-    done: new Set(store.get('done', ['tube'])),
+    done: new Set(store.get('missions', [])),
     attend: store.get('attend', { done: D.attendance.done, checked: false }),
     monthP: store.get('monthP', 1240),
     rIdx: 0,
@@ -37,7 +37,7 @@
     spinning: false
   };
   const save = () => {
-    store.set('tickets', state.tickets); store.set('total', state.total); store.set('done', [...state.done]);
+    store.set('tickets', state.tickets); store.set('total', state.total); store.set('missions', [...state.done]);
     store.set('attend', state.attend); store.set('monthP', state.monthP);
   };
 
@@ -84,9 +84,7 @@
   function viewHome() {
     const bubbles = Array.from({ length: 10 }, () =>
       `<i style="left:${6 + Math.random() * 88}%;width:${4 + Math.random() * 7}px;height:${4 + Math.random() * 7}px;animation-duration:${5 + Math.random() * 5}s;animation-delay:${-Math.random() * 8}s"></i>`).join('');
-    const cta = state.done.has('net')
-      ? `<a class="btn btn--pill btn--primary hero__cta" href="#/benefit">다른 미션 보러가기</a>`
-      : `<button class="btn btn--pill btn--primary btn--shine hero__cta" data-action="mission" data-id="net">참여하고 120${U} 받기! ${adBadge()}</button>`;
+    const cta = heroCta();
     return {
       bg: 'bg-page', sk: SK.home(),
       html: `
@@ -104,18 +102,16 @@
         ${cta}
       </section>
       <div class="page-pad stagger" style="padding-bottom:32px">${msgbox()}${missionCard(D.missions, false)}</div>`,
-      mount() {
-        const msgs = [`뜰채 낚시하고 120${U} 받아요!`, '미션 하나에 티켓 1장!', '룰렛 돌려서 최대 40,000P!'];
-        let i = 0;
-        const box = $('#heroTip .tip__box');
-        const t = setInterval(() => {
-          if (!document.body.contains(box)) return clearInterval(t);
-          i = (i + 1) % msgs.length;
-          box.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, fill: 'forwards' }).finished
-            .then(() => { box.textContent = msgs[i]; box.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' }); });
-        }, 4200);
-      }
     };
+  }
+
+  /* 메인 CTA: 아직 안 한 첫 미션 → 다 끝나면 「티켓 더 모으기」(혜택) */
+  const nextMission = () => D.missions.find((m) => !state.done.has(m.id));
+  function heroCta() {
+    const m = nextMission();
+    return m
+      ? `<button class="btn btn--pill btn--primary btn--shine hero__cta" data-action="mission" data-id="${m.id}">${m.cta} 리워드 받기! ${adBadge()}</button>`
+      : `<a class="btn btn--pill btn--primary hero__cta" href="#/benefit">티켓 더 모으기</a>`;
   }
 
   function dailyCard() {
@@ -224,7 +220,6 @@
       bg: 'bg-lower', sk: SK.my(),
       html: `<div class="page-pad stagger" style="padding-bottom:32px">
         ${summaryCard('이번 달 받은 포인트', `<span id="monthP">${fmt(state.monthP)}</span>${U}`)}
-        <button class="summary__go" id="installCard" data-action="install" ${deferredInstall ? '' : 'hidden'}><span class="sm-m c-brand">홈 화면에 추가하고 바로 열기</span>${im('my-expiry-chev')}</button>
         ${cards}</div>`
     };
   }
@@ -552,6 +547,7 @@
     const out = r.render(...m.slice(1));
     const title = out.title || r.title;
     app.dataset.depth = depth;
+    app.dataset.route = r.tab || 'sub';
     renderHeader(r, depth, title);
     updateTabs(r.tab);
     document.title = r.tab === 'home' ? '행운룰렛' : `${title} · 행운룰렛`;
@@ -756,12 +752,26 @@
     });
   }
 
+  /* 콘텐츠 이동 (데모) — 실제 연동 시 채널사 콘텐츠 URL로 이동 후 복귀 콜백 */
+  function openContent(m) {
+    return new Promise((res) => {
+      const img = m.img || (D.contents.find((c) => c.id === m.id) || {}).img || 'assets/img/slide-0.jpg';
+      openLayer(`<section class="cpage" role="dialog" aria-modal="true" aria-label="${m.title}">
+        <header class="app-header"><button class="hd-back" data-act="back" aria-label="돌아가기">${im('ln-back')}</button><h1 class="hd-title">${m.title}</h1></header>
+        <div class="cpage__body"><img src="${img}" alt=""><p class="lg-sb c-1">${m.title}</p><p class="sm-m c-3">실제 서비스에서는 이 화면에 콘텐츠가 열려요</p></div>
+        <div class="bottom-cta"><button class="btn btn--primary" data-act="done">미션 완료하고 돌아가기</button></div></section>`, { type: 'content', dismissible: false });
+      $('[data-act=back]', layer).onclick = async () => { await closeLayer(); res(false); };
+      $('[data-act=done]', layer).onclick = async () => { await closeLayer(); res(true); };
+    });
+  }
+
   async function startMission(id, btn) {
     const m = D.missions.find((x) => x.id === id) || D.contents.find((x) => x.id === id);
     if (!m) return;
     if (state.done.has(id)) return toast('오늘은 이미 참여했어요. 내일 또 만나요!');
     if (!navigator.onLine) return networkError();
-    if (btn && btn.classList.contains('btn')) { btn.classList.add('is-loading'); await wait(600); btn.classList.remove('is-loading'); } else await wait(250);
+    const finished = await openContent(m);
+    if (!finished) return toast('콘텐츠를 끝까지 하면 리워드를 받을 수 있어요');
     openLayer(sheet({
       title: '미션 완료! 보상을 골라주세요', desc: '광고를 끝까지 보면 티켓을 더 받을 수 있어요', close: false,
       foot: `<button class="btn btn--primary btn--block btn--shine" data-act="ad">광고 보고 티켓 1~5장 받기 ${adBadge()}</button><button class="text-btn" data-act="one">광고 없이 1장만 받기</button>`
@@ -797,8 +807,8 @@
   function refreshMissionUI(id) {
     $$(`[data-mission="${id}"] .act`).forEach((b) => { b.outerHTML = '<span class="act act--done is-pop">완료</span>'; });
     $$(`.slide[data-id="${id}"] .chip`).forEach((c) => { c.className = 'chip chip--neutral'; c.textContent = '완료'; c.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
-    const hero = $(`.hero__cta[data-id="${id}"]`);
-    if (hero) hero.outerHTML = `<a class="btn btn--pill btn--primary hero__cta" href="#/benefit" style="animation:popIn .4s var(--ease-spring)">다른 미션 보러가기</a>`;
+    const hero = $('.hero__cta');
+    if (hero) { hero.outerHTML = heroCta(); const n = $('.hero__cta'); if (n && !RM.matches) n.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
   }
 
   async function doAttend(btn) {

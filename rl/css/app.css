@@ -483,3 +483,32 @@ a.hrow:active { background: var(--bg-lower); }
 .hero__otter { position: absolute; left: 0; right: 0; bottom: max(64px, 8.889cqw); width: max(180px, 25cqw); height: max(180px, 25cqw); margin: 0 auto; z-index: 1; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
 .hero__otter img { height: 95.5%; width: auto; }
 .hero__cta { position: absolute; left: 0; right: 0; bottom: 16px; width: max-content; margin: 0 auto; z-index: 3; }
+
+/* ---- 12/17 수정 ---- */
+/* 태블릿 세로(834)까지만 지원: 그 이상은 가운데 834 폭으로 고정 */
+html { background: #e9ecf0; }
+.app { max-width: 834px; margin: 0 auto; }
+.tabbar, .sheet, .toasts, .offline { max-width: 834px; margin-left: auto; margin-right: auto; }
+.toasts { left: 16px; right: 16px; }
+@media (min-width: 866px) { .toasts { left: 0; right: 0; } }
+
+/* 홈: 헤더가 메인 비주얼 위에 겹쳐요 (Figma Header 배경 없음) */
+.app[data-route="home"] .app-header { background: transparent; }
+.app[data-route="home"] .app-header.is-scrolled { background: #fff; }
+.app[data-route="home"]:not([data-env="toss"]) .hero { margin-top: calc(-1 * (var(--header-h) + var(--safe-t))); height: calc(max(414px, min(100vw, 834px) * 414 / 720) + var(--safe-t)); }
+.app[data-route="home"]:not([data-env="toss"]) .hero__top { top: calc(var(--header-h) + var(--safe-t)); }
+.app[data-env="toss"] .hero { height: max(358px, min(100vw, 834px) * 358 / 720); }
+
+/* 해달: Figma 180×180 원본 그대로(좌측 여백 포함) 가운데·하단 */
+.hero__otter img { width: 100%; height: 100%; object-fit: contain; }
+
+/* 말풍선 꼬리를 박스와 한 덩어리로 */
+.tip__tail { margin-top: -1px; }
+
+/* 콘텐츠 이동 화면 (데모) */
+.cpage { position: absolute; inset: 0; max-width: 834px; margin: 0 auto; background: #fff; display: flex; flex-direction: column; pointer-events: auto; transform: translateX(100%); transition: transform var(--dur-slow) var(--ease-out); }
+.layer.is-open .cpage { transform: none; }
+.cpage .app-header { position: relative; }
+.cpage__body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; }
+.cpage__body img { width: 240px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; margin-bottom: 12px; }
+.cpage .bottom-cta .btn { flex: 1; }
