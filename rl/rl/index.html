@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="미션하고 티켓 모아서 룰렛 돌리고 리워드 받기" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="행운룰렛" />
+  <title>행운룰렛</title>
+  <meta name="claude:search" content="미션에 참여하고 티켓을 모아 룰렛을 돌려 캐시를 받는 리워드 앱의 반응형 PWA 마크업 시안이에요. 홈, 혜택, 룰렛, 마이 탭과 리워드·티켓 내역, 1:1 문의, 공지, FAQ 화면을 눌러보며 광고 시청, 출석체크, 룰렛 회전 같은 인터랙션을 체험해요. 수달 캐릭터와 파란 브랜드 색의 모바일 앱 화면이 태블릿에서는 사이드 레일 2단 레이아웃으로 바뀌어요." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <!-- 환경: ?env=toss 이면 토스 미니앱 모드 (자체 헤더 숨김) -->
+  <div class="app" id="app" data-env="b2b">
+    <header class="app-header" id="header" aria-live="polite"></header>
+
+    <main class="app-main" id="main" tabindex="-1">
+      <div class="view" id="view"></div>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="하단 메뉴">
+      <a class="tab" href="#/home" data-tab="home"><span class="tab__icon"><img class="off" src="assets/svg/tab-home-off.svg" alt=""><img class="on" src="assets/svg/tab-home-on.svg" alt=""></span><span class="tab__label">홈</span></a>
+      <a class="tab" href="#/benefit" data-tab="benefit"><span class="tab__icon"><img class="off" src="assets/svg/tab-benefit-off.svg" alt=""><img class="on" src="assets/svg/tab-benefit-on.svg" alt=""><i class="tab__dot" aria-hidden="true"></i></span><span class="tab__label">혜택</span></a>
+      <a class="tab" href="#/roulette" data-tab="roulette"><span class="tab__icon"><img class="off" src="assets/svg/tab-roulette-off.svg" alt=""><img class="on" src="assets/svg/tab-roulette-on.svg" alt=""></span><span class="tab__label">룰렛</span></a>
+      <a class="tab" href="#/my" data-tab="my"><span class="tab__icon"><img class="off" src="assets/svg/tab-my-off.svg" alt=""><img class="on" src="assets/svg/tab-my-on.svg" alt=""></span><span class="tab__label">마이</span></a>
+    </nav>
+  </div>
+
+  <div class="layer" id="layer" aria-live="polite"></div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+  <noscript>
+    <p style="padding:24px;font-family:sans-serif">자바스크립트를 켜야 이용할 수 있어요.</p>
+  </noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

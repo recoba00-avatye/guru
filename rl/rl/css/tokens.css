@@ -1,0 +1,69 @@
+/* ⚙️ Design System 토큰 — Figma Semantic/* · Spacing/* · Rounded/* 값 그대로 */
+:root {
+  /* Brand (Point Home) */
+  --brand: #3b82f6;
+  --brand-text: #3472d8;
+  --brand-weak: rgba(59, 130, 246, 0.2);
+  --brand-weak-20w: #e0eafc;   /* Brand Weak + Inverse Weak(white 20%) 합성 — Button/Mission Action */
+  --brand-weak-50w: #ebf2fd;   /* Brand Weak + white 50% 합성 — Expiry · Answer · Guide Hero */
+
+  /* Text */
+  --text-strong: #111827;
+  --text-primary: #111827e6;
+  --text-secondary: #1f2937b3;
+  --text-tertiary: #1f293799;
+  --text-quaternary: #1f293780;
+
+  /* Background / Fill / Border */
+  --bg-default: #ffffff;
+  --bg-lower: #f3f4f6;
+  --bg-page: #f1f5f9;          /* primitive/slate/100 — 홈·혜택 바탕 */
+  --fill-neutral: #374151;
+  --fill-neutral-weak: #3741510d;
+  --fill-pressed: rgba(0, 0, 0, 0.1);
+  --border-default: #00000033;
+  --border-thick: #f3f4f6;
+  --line: #0000000d;
+  --dim: #00000033;
+
+  /* Status */
+  --success: #22c55e; --success-weak: #22c55e33; --success-text: #16a34a;
+  --warning: #fbbf24; --warning-weak: #fbbf2433; --warning-text: #d97706;
+  --danger: #f87171;  --danger-weak: #f0445233;  --danger-text: #dc2626;
+  --badge-red-bg: #fee2e2; --badge-red-text: #ff6467;
+
+  /* Tab */
+  --tab-on: #000c1ecc;
+  --tab-off: #03183275;
+
+  /* Spacing (8pt, 필요 시 4) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+
+  /* Rounded */
+  --r-sm: 4px; --r-lg: 8px; --r-xl: 12px; --r-2xl: 16px; --r-3xl: 24px; --r-full: 9999px;
+
+  /* Typography — Pretendard M(500) / SB(600) */
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --fw-m: 500;
+  --fw-sb: 600;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+
+  /* Layout */
+  --header-h: 56px;
+  --tabbar-h: 56px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --shadow-slide: 0 10px 8px #3741510d, 0 5px 4px #3741510d;
+  --shadow-tip: 0 4px 19px #00000014;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}

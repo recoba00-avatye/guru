@@ -1,0 +1,31 @@
+<svg width="40" height="50" viewBox="0 0 40 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_22131_3551)">
+<path d="M40 19.8621C40 30.8316 20 48 20 48C20 48 0 30.8316 0 19.8621C0 8.89255 8.9543 0 20 0C31.0457 0 40 8.89255 40 19.8621Z" fill="url(#paint0_linear_22131_3551)"/>
+<mask id="stroke0_22131_3551" fill="white">
+<path d="M40 19.8621C40 30.8316 20 48 20 48C20 48 0 30.8316 0 19.8621C0 8.89255 8.9543 0 20 0C31.0457 0 40 8.89255 40 19.8621Z"/>
+</mask>
+<path d="M40 19.8621C40 30.8316 20 48 20 48C20 48 0 30.8316 0 19.8621C0 8.89255 8.9543 0 20 0C31.0457 0 40 8.89255 40 19.8621Z" stroke-width="4" stroke="black" style="mix-blend-mode:soft-light" mask="url(#stroke0_22131_3551)"/>
+</g>
+<circle cx="20" cy="20" r="10" fill="#FFE7A3"/>
+<ellipse cx="20" cy="20" rx="8" ry="8" fill="url(#paint1_radial_22131_3551)"/>
+<defs>
+<filter id="filter0_d_22131_3551" x="0" y="0" width="40" height="50" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_22131_3551"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_22131_3551" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_22131_3551" x1="20" y1="0" x2="20" y2="39.7241" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2C2C2"/>
+<stop offset="0.5" stop-color="#C74504"/>
+<stop offset="1" stop-color="#D35558"/>
+</linearGradient>
+<radialGradient id="paint1_radial_22131_3551" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(20 20) rotate(-90) scale(8 8)">
+<stop offset="0.596154" stop-color="#FFDD00"/>
+<stop offset="1" stop-color="#FFAC00"/>
+</radialGradient>
+</defs>
+</svg>
