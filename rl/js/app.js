@@ -70,7 +70,7 @@
   const skRow = () => `<div class="row" style="gap:12px;padding:16px 0">${sk('48px', 48, 16)}<div class="col grow" style="gap:8px">${sk('55%', 16)}${sk('35%', 12)}</div>${sk('48px', 20)}</div>`;
   const skCard = (n = 3) => `<div class="card">${sk('50%', 24)}${Array.from({ length: n }, () => `<div class="row" style="gap:8px">${sk('48px', 48, 8)}<div class="col grow" style="gap:6px">${sk('50%', 18)}${sk('70%', 14)}</div>${sk('56px', 24, 16)}</div>`).join('')}</div>`;
   const SK = {
-    home: () => `${sk('100%', 358, 0)}<div class="page-pad">${sk('100%', 88, 16)}${skCard(5)}</div>`,
+    home: () => `<div class="sk" style="width:100%;aspect-ratio:360/358;border-radius:0"></div><div class="page-pad">${sk('100%', 88, 16)}${skCard(5)}</div>`,
     benefit: () => `<div class="band" style="align-items:center">${sk('40%', 24)}${sk('240px', 180, 16)}</div><div class="page-pad">${sk('100%', 88, 16)}${skCard(2)}</div>`,
     roulette: () => `<div style="height:53px;border-bottom:1px solid var(--border-thick)"></div><div class="rstage"><div class="rstage__wheel">${sk('280px', 280, 140)}</div><div class="rcta">${sk('180px', 28, 14)}${sk('100%', 56, 16)}</div></div>`,
     my: () => `<div class="page-pad">${sk('100%', 176, 16)}${skCard(2)}</div>`,
@@ -99,8 +99,8 @@
           </div>
           <a class="mtop is-wobble" href="#/roulette"><span class="mtop__thumb">${im('sc-roulette')}</span><span>행운룰렛</span></a>
         </div>
-        <div class="hero__char">${tip(`뜰채 낚시하고 120${U} 받아요!`, 'heroTip')}
-          <button class="hero__otter" data-action="otter" aria-label="수달 캐릭터"><img src="assets/img/otter.webp" alt=""></button></div>
+        <div class="hero__tipwrap">${tip(`뜰채 낚시하고 120${U} 받아요!`, 'heroTip')}</div>
+        <div class="hero__otter"><img src="assets/img/otter.webp" alt="해달 캐릭터"></div>
         ${cta}
       </section>
       <div class="page-pad stagger" style="padding-bottom:32px">${msgbox()}${missionCard(D.missions, false)}</div>`,
@@ -967,10 +967,6 @@
     attend: (el) => doAttend(el),
     spin: (el) => { const r = D.roulettes[state.rIdx]; if (state.tickets < r.cost) lackSheet(r); else spin(el); },
     rtab: (el) => switchRoulette(+el.dataset.i),
-    otter: (el) => {
-      el.classList.remove('is-tapped'); void el.offsetWidth; el.classList.add('is-tapped'); buzz(10);
-      const b = $('#heroTip .tip__box'); if (b) { const l = ['오늘도 행운 가득!', '나랑 낚시하러 갈래?', '룰렛 돌려볼까?', '간지러워요!']; b.textContent = l[Math.floor(Math.random() * l.length)]; }
-    },
     game: (el) => toast(`${el.dataset.title} 페이지로 이동해요`),
     toast: (el) => toast(el.dataset.msg),
     copy: (el) => { (navigator.clipboard ? navigator.clipboard.writeText(el.dataset.text) : Promise.reject()).then(() => toast('거래 번호를 복사했어요', 'toast-check'), () => toast('복사하지 못했어요', 'toast-warn')); },

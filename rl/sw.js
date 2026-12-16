@@ -1,10 +1,10 @@
 /* 행운룰렛 서비스워커 — 셸/에셋 캐시 우선, HTML 네트워크 우선 */
-const VERSION = 'rp-v2';
+const VERSION = 'rp-v4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/app.css',
   './js/data.js', './js/app.js',
-  './assets/img/hero-bg.jpg', './assets/img/otter.webp', './assets/svg/ticket.svg', './assets/wheel/5-disc.svg', './assets/wheel/pin.svg',
+  './assets/img/hero-wide.webp', './assets/img/otter.webp', './assets/svg/ticket.svg', './assets/wheel/5-disc.svg', './assets/wheel/pin.svg',
   './assets/icons/icon-192.png'
 ];
 
