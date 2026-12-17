@@ -600,3 +600,22 @@ a, button, [tabindex], input, textarea, select, summary { outline: none; }
 .attpop .daily { padding: 20px; border: 1px solid var(--bg-lower); }
 .attpop .daily__days { margin: 0 -20px; padding: 0 20px; }
 .mtop { font: inherit; }
+
+/* 출석 게이지 회색 트랙이 7일차까지 이어지도록 — 줄 폭을 내용(7칸) 기준으로 */
+.daily__row { flex: none; width: max-content; min-width: 100%; }
+
+/* 랭크 뱃지: 그림자 여백까지 포함한 SVG(76×72) */
+.pop__rank img { left: -16px; width: 76px; height: 72px; }
+
+/* 홈 > 출석 안 했을 때 달력 아이콘+레드닷 바운스(위아래 이동만, 크기 변화 없음) */
+.mtop.is-attn .mtop__thumb { animation: attnBounce 2.4s cubic-bezier(.28,.84,.42,1) infinite; }
+@keyframes attnBounce {
+  0%, 40%, 100% { transform: translateY(0); }
+  10% { transform: translateY(-7px); }
+  20% { transform: translateY(0); }
+  27% { transform: translateY(-3px); }
+  34% { transform: translateY(0); }
+}
+
+/* 해달 포즈 교체용 겹침 이미지 */
+.hero__otter img.otter-next { position: absolute; inset: 0; }

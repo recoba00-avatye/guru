@@ -90,7 +90,7 @@
         <div class="hero__bg"></div>${heroFx()}
         <div class="hero__top">
           <div class="grp">
-            <button class="mtop" type="button" data-action="attendPop"><span class="mtop__thumb">${im('sc-attend')}${state.attend.checked ? '' : '<i></i>'}</span><span>출석체크</span></button>
+            <button class="mtop${state.attend.checked ? '' : ' is-attn'}" type="button" data-action="attendPop"><span class="mtop__thumb">${im('sc-attend')}${state.attend.checked ? '' : '<i></i>'}</span><span>출석체크</span></button>
             <a class="mtop" href="#/benefit?focus=games"><span class="mtop__thumb">${im('sc-game')}</span><span>게임하기</span></a>
           </div>
           <a class="mtop is-wobble" href="#/roulette"><span class="mtop__thumb">${im('sc-roulette')}</span><span>행운룰렛</span></a>
@@ -131,7 +131,18 @@
     const h = heroState(), img = $('.hero__otter img'), box = $('#heroTip .tip__box');
     if (img && !img.src.endsWith(OTTER(h.pose))) {
       const next = new Image(); next.src = OTTER(h.pose);
-      const swap = () => { img.src = next.src; if (!RM.matches) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' }); };
+      /* 다음 미션 포즈로 크로스페이드 — 이전 포즈는 살짝 흐려지며 사라지고 새 포즈가 선명해지며 나타남(크기·위치 변화 없음) */
+      const swap = () => {
+        if (RM.matches) { img.src = next.src; return; }
+        const nx = document.createElement('img');
+        nx.src = next.src; nx.alt = ''; nx.className = 'otter-next';
+        img.parentElement.appendChild(nx);
+        const ease = 'cubic-bezier(.4,0,.2,1)';
+        // 새 포즈가 위에서 먼저 선명해지고, 이전 포즈는 조금 늦게 빠져서 중간에 몸이 비쳐 보이지 않게
+        img.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 420, delay: 240, easing: ease, fill: 'forwards' });
+        nx.animate([{ opacity: 0, filter: 'blur(4px) brightness(1.12)' }, { opacity: 1, filter: 'blur(0) brightness(1)' }], { duration: 600, easing: ease, fill: 'backwards' })
+          .finished.then(() => { img.remove(); nx.className = ''; nx.alt = '해달 캐릭터'; });
+      };
       next.decode ? next.decode().then(swap, swap) : swap();
     }
     if (box && box.textContent !== h.tip) {
@@ -235,6 +246,18 @@
         }, { passive: true });
         if ('onscrollend' in window) sl.addEventListener('scrollend', () => { clearTimeout(idle); recenter(); });
         requestAnimationFrame(() => { goTo(n > 1 ? SLIDE_MID * n : 0); paint(); });
+        /* 3초마다 다음 카드로 자동 이동 — 손대고 있거나 화면이 가려지면 쉬었다가 다시 */
+        if (n > 1 && !RM.matches) {
+          let touchedAt = 0;
+          const hold = () => { touchedAt = Date.now(); };
+          ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => sl.addEventListener(ev, hold, { passive: true }));
+          const auto = setInterval(() => {
+            if (!sl.isConnected) return clearInterval(auto);
+            if (document.hidden || layer.innerHTML || Date.now() - touchedAt < 4000) return;
+            const nx = slides[nearest() + 1]; if (!nx) return;
+            sl.scrollTo({ left: centerOf(nx) - sl.clientWidth / 2, behavior: 'smooth' });
+          }, 3000);
+        }
         fillDaily(v);
       }
     };
@@ -907,6 +930,7 @@
     const a = state.attend, R = D.attendance.reward, reward = R[a.done];
     a.done = Math.min(7, a.done + 1); a.checked = true; state.monthP += reward; save();
     $$('.mtop__thumb i').forEach((x) => x.remove());
+    $$('.mtop.is-attn').forEach((x) => x.classList.remove('is-attn'));
     updateTabs(current && current.route.tab);
     buzz([20, 30, 20]); confetti(60);
     if (fromPop) {
