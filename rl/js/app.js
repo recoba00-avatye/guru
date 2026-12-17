@@ -157,6 +157,35 @@
       : `<a class="btn btn--pill btn--primary hero__cta" href="#/benefit">티켓 더 모으기</a>`;
   }
 
+  /* 회원가입 브릿지 — 첫 진입 시 서비스 소개 후 「시작하기」로 홈 진입 (시안: 브릿지) */
+  function viewBridge() {
+    const B = D.bridge;
+    const rows = [
+      ['mi-game', '해달과 함께 게임 미션하고', true],
+      ['mi-ticket', '차곡차곡 티켓 모아서', false],
+      ['mi-coin', `룰렛 돌리면 최대 ${fmt(B.topPrize)}${U} 받아요!`, false]
+    ].map(([ic, t, strong]) => `<li class="mrow"><div class="mrow__main"><span class="thumb48">${im(ic, 'ic24')}</span><div class="mrow__txt"><p class="${strong ? 'base-sb' : 'base-m'} c-1">${t}</p></div></div></li>`).join('');
+    return {
+      sk: false,
+      html: `
+      <section class="bridge">
+        <div class="hero bridge__hero">
+          <div class="hero__bg"></div>${heroFx()}
+          <p class="bridge__head">해달이랑 낚시 게임하면 매일<br><em>최대 ${fmt(B.maxDaily)}${U}</em> 받아요!</p>
+          <div class="hero__otter"><img src="${OTTER('base')}" alt="해달 캐릭터"></div>
+        </div>
+        <div class="bridge__card"><ul class="missions">${rows}</ul></div>
+        <div class="bridge__cta"><button class="btn btn--primary btn--block btn--shine" data-action="bridgeStart">시작하기</button></div>
+      </section>`
+    };
+  }
+  function startFromBridge() {
+    store.set('bridged', true);
+    let to = '#/home';
+    try { to = sessionStorage.getItem('rp_after_bridge') || to; sessionStorage.removeItem('rp_after_bridge'); } catch (e) { /* noop */ }
+    location.replace(to);
+  }
+
   /* 연속 출석 카드 — 혜택 페이지 카드 / 홈 출석 팝업에서 같이 사용 (Card/Daily Check) */
   function dailyCard(id = 'attend') {
     const a = state.attend, R = D.attendance.reward;
@@ -605,6 +634,7 @@
      ========================================================== */
   const routes = [
     { re: /^\/home$/, tab: 'home', title: '홈', render: viewHome },
+    { re: /^\/bridge$/, bridge: true, title: '행운룰렛', render: viewBridge },
     { re: /^\/benefit$/, tab: 'benefit', title: '혜택', render: viewBenefit },
     { re: /^\/roulette$/, tab: 'roulette', title: '룰렛', render: viewRoulette },
     { re: /^\/my$/, tab: 'my', title: '마이', render: viewMy, noChip: true },
@@ -625,7 +655,9 @@
 
   function renderHeader(r, depth, title) {
     const right = `${depth === 1 && !r.noChip ? ticketChip() : ''}<a class="icon-btn" href="#/my/faq" aria-label="고객센터">${im('hd-headset')}</a><button class="icon-btn" data-action="exit" aria-label="닫기">${im('hd-close')}</button>`;
-    header.innerHTML = depth === 1
+    header.innerHTML = r.bridge
+      ? `<h1 class="hd-title">${title}</h1><button class="icon-btn" data-action="exit" aria-label="닫기">${im('hd-close')}</button>`
+      : depth === 1
       ? `<h1 class="hd-title">${title}</h1>${right}`
       : `<button class="hd-back" data-action="back" aria-label="뒤로 가기">${im('ln-back')}</button><h1 class="hd-title">${title}</h1>${right}`;
   }
@@ -655,12 +687,12 @@
     const out = r.render(...m.slice(1));
     const title = out.title || r.title;
     app.dataset.depth = depth;
-    app.dataset.route = r.tab || 'sub';
+    app.dataset.route = r.bridge ? 'bridge' : r.tab || 'sub';
     renderHeader(r, depth, title);
     updateTabs(r.tab);
     document.title = r.tab === 'home' ? '행운룰렛' : `${title} · 행운룰렛`;
 
-    const cta = depth === 2 ? bottomCta(out.cta) : '';
+    const cta = depth === 2 && !r.bridge ? bottomCta(out.cta) : '';
     const paint = (html, anim) => {
       view.className = 'view' + (out.bg ? ' ' + out.bg : '');
       if (anim) { void view.offsetWidth; view.classList.add('enter-' + dir); }
@@ -863,7 +895,7 @@
   /* 콘텐츠 이동 (데모) — 실제 연동 시 채널사 콘텐츠 URL로 이동 후 복귀 콜백 */
   function openContent(m) {
     return new Promise((res) => {
-      const img = (D.contents.find((c) => c.id === m.id) || {}).img || m.img || 'assets/img/slide-0.jpg';
+      const img = (D.contents.find((c) => c.id === m.id) || {}).img || 'assets/img/ct-net.jpg';
       openLayer(`<section class="cpage" role="dialog" aria-modal="true" aria-label="${m.title}">
         <header class="app-header"><button class="hd-back" data-act="back" aria-label="돌아가기">${im('ln-back')}</button><h1 class="hd-title">${m.title}</h1></header>
         <div class="cpage__body"><img src="${img}" alt=""><p class="lg-sb c-1">${m.title}</p><p class="sm-m c-3">실제 서비스에서는 이 화면에 콘텐츠가 열려요</p></div>
@@ -1100,10 +1132,10 @@
   /* ---------- 첫 방문 선물 ---------- */
   let welcomeShown = false;
   function maybeWelcome() {
-    if (welcomeShown || store.get('welcomed', false) || qs.has('nowelcome')) return;
+    if (welcomeShown || store.get('welcomed', false) || qs.has('nowelcome') || (current && current.route.bridge)) return;
     welcomeShown = true;
     setTimeout(() => {
-      if (layer.innerHTML) return;
+      if (layer.innerHTML || (current && current.route.bridge)) return;
       openLayer(sheet({ title: '첫 방문 선물로\n티켓 5장을 드려요', desc: '받은 티켓으로 바로 5룰렛을 돌려볼 수 있어요', close: false, center: true,
         body: `<div class="vis vis--brand" style="animation:popIn .5s var(--ease-spring) .2s both">${im('gift')}</div>`,
         foot: '<button class="btn btn--primary btn--block btn--shine" data-act="take">5장 받고 바로 돌려보기</button>' }), { onDismiss: () => store.set('welcomed', true) });
@@ -1126,6 +1158,7 @@
     mission: (el) => startMission(el.dataset.id, el),
     attend: (el) => doAttend(el),
     attendPop: () => openAttend(),
+    bridgeStart: () => startFromBridge(),
     spin: (el) => { const r = D.roulettes[state.rIdx]; if (state.tickets < r.cost) lackSheet(r); else spin(el); },
     rtab: (el) => switchRoulette(+el.dataset.i),
     game: (el) => toast(`${el.dataset.title} 페이지로 이동해요`),
@@ -1216,5 +1249,10 @@
   }
 
   addEventListener('hashchange', route);
+  /* 첫 진입: 회원가입 브릿지 먼저 (?nowelcome / ?nobridge 로 건너뛰기) */
+  if (!store.get('bridged', false) && !qs.has('nowelcome') && !qs.has('nobridge') && location.hash !== '#/bridge') {
+    try { if (location.hash && location.hash !== '#/home') sessionStorage.setItem('rp_after_bridge', location.hash); } catch (e) { /* noop */ }
+    location.replace('#/bridge');
+  }
   route();
 })();

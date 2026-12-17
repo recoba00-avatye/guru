@@ -4,20 +4,22 @@ window.DATA = {
   channel: '채널',
   unit: 'P',
   missions: [
-    { id: 'tube', pose: 'tube', title: '튜브 고르기', cta: '튜브 고르고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-tube', img: 'assets/img/thumb-0.jpg' },
-    { id: 'net', pose: 'net', title: '뜰채 낚시', cta: '뜰채 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-net', img: 'assets/img/thumb-1.jpg' },
+    { id: 'tube', pose: 'tube', title: '튜브 고르기', cta: '튜브 고르고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-tube' },
+    { id: 'net', pose: 'net', title: '뜰채 낚시', cta: '뜰채 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-net' },
     { id: 'trap', pose: 'trap', title: '통발 낚시', cta: '통발 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-trap' },
     { id: 'repair', pose: 'repair', title: '통발 수리', cta: '통발 수리하고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-repair' },
     { id: 'fortune', pose: 'fortune', title: '운세보기', cta: '운세 보고', desc: '미션완료 시 티켓 1장 지급', icon: 'mi-fortune' }
   ],
   /* 혜택 상단 콘텐츠 슬라이더 — 미션 순서와 동일(최대 5개 운영) */
   contents: [
-    { id: 'tube', title: '튜브 고르기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-tube.jpg' },
-    { id: 'net', title: '뜰채 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-0.jpg' },
-    { id: 'trap', title: '통발 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-1.jpg' },
-    { id: 'repair', title: '통발 수리', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-1.jpg' },
-    { id: 'fortune', title: '운세보기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-2.jpg' }
+    { id: 'tube', title: '튜브 고르기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/ct-tube.jpg' },
+    { id: 'net', title: '뜰채 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/ct-net.jpg' },
+    { id: 'trap', title: '통발 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/ct-trap.jpg' },
+    { id: 'repair', title: '통발 수리', desc: '미션완료 시 티켓 1장!', img: 'assets/img/ct-repair.jpg' },
+    { id: 'fortune', title: '운세보기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/ct-fortune.jpg' }
   ],
+  /* 회원가입 브릿지(첫 진입 소개) */
+  bridge: { maxDaily: 1000, topPrize: 40000 },
   newGames: [
     { title: '사신키우기', genre: 'MMORPG', img: 'assets/img/app-0.jpg' },
     { title: '디스컨트리', genre: '퍼즐', img: 'assets/img/app-1.jpg' },
