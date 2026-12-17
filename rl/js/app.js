@@ -114,22 +114,18 @@
     const last = D.missions[D.missions.length - 1];
     return { pose: last ? last.pose : 'base', tip: '이제 티켓 더 모으러 가볼까요?' };
   }
-  /* 메인 배경 연출 — 햇살·빛줄기·물결 반짝임·갈매기·물방울 (해달은 정지) */
+  /* 메인 배경 연출 — 물결 반짝임·파도 거품·물방울 (해달은 정지) */
   function heroFx() {
     const r = (a, b) => a + Math.random() * (b - a);
     const glints = Array.from({ length: 16 }, () =>
       `<b class="fx-glint" style="left:${r(4, 96).toFixed(1)}%;top:${r(53, 74).toFixed(1)}%;--s:${r(6, 14).toFixed(0)}px;animation-duration:${r(2.2, 4.2).toFixed(2)}s;animation-delay:${(-r(0, 4)).toFixed(2)}s"></b>`).join('');
     const foams = [[69, 0], [72.5, -3], [76, -6]].map(([t, d]) =>
       `<b class="fx-foam" style="top:${t}%;animation-delay:${d}s"></b>`).join('');
-    const gull = '<svg viewBox="0 0 24 10"><path d="M1 7Q6 1 12 7Q18 1 23 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-    const gulls = [[22, 0, 1], [30, -9, .75], [17, -17, .6]].map(([t, d, sc]) =>
-      `<b class="fx-gull" style="top:${t}%;--sc:${sc};animation-delay:${d}s"><i>${gull}</i></b>`).join('');
     const bubbles = Array.from({ length: 18 }, () => {
       const z = r(6, 16).toFixed(0);
       return `<i class="fx-bub" style="left:${r(3, 97).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${r(-24, 24).toFixed(0)}px;animation-duration:${r(5, 9).toFixed(2)}s;animation-delay:${(-r(0, 9)).toFixed(2)}s"></i>`;
     }).join('');
-    return `<div class="hero__fx" aria-hidden="true"><b class="fx-sun"></b><b class="fx-rays"></b>
-      <div class="fx-scene">${foams}${glints}${gulls}<b class="fx-sweep"></b></div>${bubbles}</div>`;
+    return `<div class="hero__fx" aria-hidden="true"><div class="fx-scene">${foams}${glints}</div>${bubbles}</div>`;
   }
   function refreshHeroChar() {
     const h = heroState(), img = $('.hero__otter img'), box = $('#heroTip .tip__box');
