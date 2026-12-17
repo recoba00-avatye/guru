@@ -577,3 +577,14 @@ html { background: #e9ecf0; }
 .offline.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s; }
 .upd { transform: translateY(calc(-100% - var(--safe-t) - 48px)); visibility: hidden; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s linear var(--dur-slow); }
 .upd.is-on { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s; }
+
+/* iOS 26 홈 화면 앱(PWA) 대응 — 고정(fixed) 요소의 background-color로 상태바를 물들이고,
+   레이어를 닫아도 그 색이 남는 WebKit 버그가 있음 → 어두운 면은 background-color 대신
+   background-image(단색 그라디언트)로 칠해서 상태바가 딤/광고 색을 가져가지 않게 한다 */
+.dim { background: transparent linear-gradient(var(--dim), var(--dim)); }
+.adplayer { background: transparent linear-gradient(#0b0f19, #0b0f19); }
+.offline, .upd { background: transparent linear-gradient(var(--fill-neutral), var(--fill-neutral)); }
+.layer:empty { display: none; }
+
+/* 팝업 가로: 화면 좌우 16px 여백으로 꽉 채우고(360 기준 328px), 최대 480px */
+.popup { width: calc(100% - 32px); max-width: 480px; }
