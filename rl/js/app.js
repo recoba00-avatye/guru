@@ -90,7 +90,7 @@
         <div class="hero__bg"></div>${heroFx()}
         <div class="hero__top">
           <div class="grp">
-            <a class="mtop" href="#/benefit?focus=attend"><span class="mtop__thumb">${im('sc-attend')}${state.attend.checked ? '' : '<i></i>'}</span><span>출석체크</span></a>
+            <button class="mtop" type="button" data-action="attendPop"><span class="mtop__thumb">${im('sc-attend')}${state.attend.checked ? '' : '<i></i>'}</span><span>출석체크</span></button>
             <a class="mtop" href="#/benefit?focus=games"><span class="mtop__thumb">${im('sc-game')}</span><span>게임하기</span></a>
           </div>
           <a class="mtop is-wobble" href="#/roulette"><span class="mtop__thumb">${im('sc-roulette')}</span><span>행운룰렛</span></a>
@@ -146,19 +146,34 @@
       : `<a class="btn btn--pill btn--primary hero__cta" href="#/benefit">티켓 더 모으기</a>`;
   }
 
-  function dailyCard() {
+  /* 연속 출석 카드 — 혜택 페이지 카드 / 홈 출석 팝업에서 같이 사용 (Card/Daily Check) */
+  function dailyCard(id = 'attend') {
     const a = state.attend, R = D.attendance.reward;
     const today = a.checked ? -1 : a.done;
+    const tomorrow = a.checked && a.done < R.length ? a.done : -1;
     const days = R.map((r, i) => {
-      const cls = i < a.done ? 'is-done' : i === today ? 'is-today' : '';
-      return `<div class="dday ${cls}" data-day="${i}"><span class="dday__dot"></span><div class="dday__st"><span class="dday__lbl">${i + 1}일차</span><span class="dday__badge">${i < a.done ? '완료' : r + U}</span></div></div>`;
+      const cls = i < a.done ? 'is-done' : i === today || i === tomorrow ? 'is-today' : '';
+      const lbl = i === tomorrow ? '내일' : `${i + 1}일차`;
+      return `<div class="dday ${cls}" data-day="${i}"><span class="dday__dot"></span><div class="dday__st"><span class="dday__lbl">${lbl}</span><span class="dday__badge">${i < a.done ? '완료' : r + U}</span></div></div>`;
     }).join('');
     const fillTo = a.checked ? a.done - 1 : a.done;
-    const btn = a.checked
-      ? `<button class="btn btn--m btn--secondary btn--block" disabled>내일 또 출석해요</button>`
-      : `<button class="btn btn--m btn--primary btn--block" data-action="attend">출석하고 ${R[a.done]}${U} 받기 ${adBadge()}</button>`;
-    return `<section class="daily" id="attend"><div class="daily__head"><h2 class="lg-sb c-strong">연속 출석하고 포인트 받기</h2></div>
-      <div class="daily__days" id="days"><div class="daily__row"><div class="daily__track"><div class="daily__fill" data-to="${fillTo}"></div></div>${days}</div></div>${btn}</section>`;
+    const btn = !a.checked
+      ? `<button class="btn btn--m btn--primary btn--block" data-action="attend">출석하고 ${R[a.done]}${U} 받기 ${adBadge()}</button>`
+      : tomorrow >= 0
+        ? `<button class="btn btn--m btn--primary btn--block is-dim" disabled>내일 출석하면 ${fmt(R[tomorrow])}${U} 받아요!</button>`
+        : `<button class="btn btn--m btn--primary btn--block is-dim" disabled>7일 연속 출석 완료!</button>`;
+    return `<section class="daily" id="${id}"><div class="daily__head"><h2 class="lg-sb c-strong">연속 출석하고 포인트 받기</h2></div>
+      <div class="daily__days"><div class="daily__row"><div class="daily__track"><div class="daily__fill" data-to="${fillTo}"></div></div>${days}</div></div>${btn}</section>`;
+  }
+  /* 홈 > 출석체크: 페이지 이동 대신 출석 팝업 (시안: 출석체크 / 출석 후) */
+  function openAttend(justChecked = false) {
+    openLayer(`<section class="attpop" role="dialog" aria-modal="true" aria-label="출석체크">${dailyCard('attendPop')}</section>`, { type: 'popup' });
+    const dim = $('.dim', layer); if (dim) dim.classList.add('dim--strong');
+    fillDaily(layer);
+    if (justChecked) {
+      const d = $(`.dday[data-day="${state.attend.done - 1}"]`, layer);
+      if (d) setTimeout(() => d.classList.add('just-checked'), 380);
+    }
   }
 
   function viewBenefit() {
@@ -182,7 +197,7 @@
       html: `
       <section class="band">${secTitle('포인트 받는 콘텐츠', '콘텐츠 이용하고 티켓을 획득하세요!', '', true)}<div class="slider${loop ? ' is-loop' : ''}" id="slider">${slides}</div></section>
       <div class="page-pad stagger" style="padding-bottom:32px">
-        ${msgbox()}${dailyCard()}${missionCard(D.missions.slice(0, 2), true)}
+        ${msgbox()}${dailyCard()}${missionCard(D.missions, false)}
         <a class="nam" href="#" data-action="toast" data-msg="광고 페이지로 이동해요"><img src="assets/img/ad-icon.jpg" alt=""><div class="col" style="gap:4px"><p class="nam__t">Google Flow Beta</p><p class="nam__d">powered tools for songwriters &amp; producers</p></div></a>
         <button class="pop" data-action="game" data-title="승리의 여신: 니케"><img src="assets/img/popular.jpg" alt="" loading="lazy">
           <span class="pop__txt"><span class="lg-sb c-white">사람들이<br>가장 많이 플레이한 게임</span><span class="sm-m" style="color:#ffffffcc">니케: 승리의 여신</span></span>
@@ -229,7 +244,7 @@
     const to = +f.dataset.to, d = $(`.dday[data-day="${to}"]`, root);
     const w = to < 0 || !d ? 0 : d.offsetLeft + d.offsetWidth / 2 + 6;
     f.style.width = '0'; setTimeout(() => { f.style.width = w + 'px'; }, 150);
-    const days = $('#days', root); const t = $('.dday.is-today', root) || $$('.dday.is-done', root).pop();
+    const days = $('.daily__days', root); const t = $('.dday.is-today', root) || $$('.dday.is-done', root).pop();
     if (days && t) setTimeout(() => { days.scrollLeft = Math.max(0, t.offsetLeft - days.clientWidth / 2 + 32); }, 60);
   }
 
@@ -664,7 +679,7 @@
     lastFocus = lastFocus || document.activeElement;
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => { if (tk === layerToken) layer.classList.add('is-open'); }));
-    setTimeout(() => { const f = $('.btn, button:not(.sheet__close)', layer); f && f.focus({ preventScroll: true }); }, 80);
+    setTimeout(() => { const f = $('[role=dialog], [role=alertdialog], .sheet, .popup, .attpop', layer); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); } }, 80);
     if (type === 'sheet') enableDrag($('.sheet', layer));
     return layer;
   }
@@ -885,19 +900,27 @@
   async function doAttend(btn) {
     if (state.attend.checked) return toast('오늘 출석은 이미 완료했어요');
     if (!navigator.onLine) return networkError();
+    const fromPop = !!(btn && btn.closest('.attpop'));
     const ok = await playAd(3);
     await closeLayer(true);
-    if (!ok) return toast('광고를 끝까지 봐야 출석 포인트를 받을 수 있어요', 'toast-warn');
+    if (!ok) { if (fromPop) openAttend(); return toast('광고를 끝까지 봐야 출석 포인트를 받을 수 있어요', 'toast-warn'); }
     const a = state.attend, R = D.attendance.reward, reward = R[a.done];
     a.done = Math.min(7, a.done + 1); a.checked = true; state.monthP += reward; save();
-    const card = $('#attend');
-    if (card) {
-      const d = $(`.dday[data-day="${a.done - 1}"]`, card);
-      if (d) { d.classList.remove('is-today'); d.classList.add('is-done', 'just-checked'); $('.dday__badge', d).textContent = '완료'; }
-      if (btn) btn.outerHTML = '<button class="btn btn--m btn--secondary btn--block" disabled>내일 또 출석해요</button>';
-    }
+    $$('.mtop__thumb i').forEach((x) => x.remove());
     updateTabs(current && current.route.tab);
     buzz([20, 30, 20]); confetti(60);
+    if (fromPop) {
+      // 홈 팝업: '출석 후' 시안 상태로 다시 보여주고 토스트로 지급 안내
+      openAttend(true);
+      toast(`${a.done}일차 출석 완료! ${fmt(reward)}${U}를 받았어요`, 'toast-check');
+      return;
+    }
+    const card = $('#attend');
+    if (card) {
+      card.outerHTML = dailyCard();
+      fillDaily($('#view'));
+      const d = $(`#attend .dday[data-day="${a.done - 1}"]`); if (d) setTimeout(() => d.classList.add('just-checked'), 380);
+    }
     openLayer(popup({ icon: 'st-check', t: 'success', title: `${a.done}일차 출석 완료!`, desc: `${fmt(reward)}${U}를 ${CH}로 받았어요.\n내일도 출석하면 ${fmt(R[Math.min(6, a.done)])}${U}를 드려요.`, btns: '<button class="btn btn--primary" data-dismiss>좋아요</button>' }), { type: 'popup' });
   }
 
@@ -1078,6 +1101,7 @@
     exit: () => confirmPopup({ title: '행운룰렛을 닫을까요?', desc: '모은 티켓과 미션 기록은 그대로 저장돼요', ok: '닫기', cancel: '더 둘러보기' }).then((ok) => ok && toast('채널사 앱으로 돌아가요 (데모)')),
     mission: (el) => startMission(el.dataset.id, el),
     attend: (el) => doAttend(el),
+    attendPop: () => openAttend(),
     spin: (el) => { const r = D.roulettes[state.rIdx]; if (state.tickets < r.cost) lackSheet(r); else spin(el); },
     rtab: (el) => switchRoulette(+el.dataset.i),
     game: (el) => toast(`${el.dataset.title} 페이지로 이동해요`),
