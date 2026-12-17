@@ -3,11 +3,11 @@ window.DATA = {
   channel: '하나머니',
   unit: 'P',
   missions: [
-    { id: 'tube', title: '튜브 고르기', cta: '튜브 고르고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-tube', img: 'assets/img/thumb-0.jpg' },
-    { id: 'net', title: '뜰채 낚시', cta: '뜰채 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-coin', img: 'assets/img/thumb-1.jpg' },
-    { id: 'trap', title: '통발 낚시', cta: '통발 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-log' },
-    { id: 'repair', title: '통발 수리', cta: '통발 수리하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-game' },
-    { id: 'fortune', title: '운세보기', cta: '운세 보고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-game' }
+    { id: 'tube', pose: 'tube', title: '튜브 고르기', cta: '튜브 고르고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-tube', img: 'assets/img/thumb-0.jpg' },
+    { id: 'net', pose: 'net', title: '뜰채 낚시', cta: '뜰채 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-coin', img: 'assets/img/thumb-1.jpg' },
+    { id: 'trap', pose: 'trap', title: '통발 낚시', cta: '통발 낚시하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-log' },
+    { id: 'repair', pose: 'repair', title: '통발 수리', cta: '통발 수리하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-game' },
+    { id: 'fortune', pose: 'fortune', title: '운세보기', cta: '운세 보고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-game' }
   ],
   contents: [
     { id: 'net', title: '뜰채 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-0.jpg' },

@@ -82,14 +82,12 @@
      화면 — Section 2 (홈 · 혜택 · 룰렛) · 마이
      ========================================================== */
   function viewHome() {
-    const bubbles = Array.from({ length: 10 }, () =>
-      `<i style="left:${6 + Math.random() * 88}%;width:${4 + Math.random() * 7}px;height:${4 + Math.random() * 7}px;animation-duration:${5 + Math.random() * 5}s;animation-delay:${-Math.random() * 8}s"></i>`).join('');
-    const cta = heroCta();
     return {
       bg: 'bg-page', sk: SK.home(),
+      mount() { D.missions.forEach((m) => { new Image().src = OTTER(m.pose); }); },
       html: `
       <section class="hero" aria-label="오늘의 미션">
-        <div class="hero__bg"></div><div class="hero__fx" aria-hidden="true">${bubbles}</div>
+        <div class="hero__bg"></div>${heroFx()}
         <div class="hero__top">
           <div class="grp">
             <a class="mtop" href="#/benefit?focus=attend"><span class="mtop__thumb">${im('sc-attend')}${state.attend.checked ? '' : '<i></i>'}</span><span>출석체크</span></a>
@@ -97,9 +95,9 @@
           </div>
           <a class="mtop is-wobble" href="#/roulette"><span class="mtop__thumb">${im('sc-roulette')}</span><span>행운룰렛</span></a>
         </div>
-        <div class="hero__tipwrap">${tip(`뜰채 낚시하고 120${U} 받아요!`, 'heroTip')}</div>
-        <div class="hero__otter"><img src="assets/img/otter.webp" alt="해달 캐릭터"></div>
-        ${cta}
+        <div class="hero__tipwrap">${tip(heroState().tip, 'heroTip')}</div>
+        <div class="hero__otter"><img src="${OTTER(heroState().pose)}" alt="해달 캐릭터"></div>
+        ${heroCta()}
       </section>
       <div class="page-pad stagger" style="padding-bottom:32px">${msgbox()}${missionCard(D.missions, false)}</div>`,
     };
@@ -107,6 +105,44 @@
 
   /* 메인 CTA: 아직 안 한 첫 미션 → 다 끝나면 「티켓 더 모으기」(혜택) */
   const nextMission = () => D.missions.find((m) => !state.done.has(m.id));
+  const SLIDE_COPIES = 5, SLIDE_MID = 2;
+  const OTTER = (pose) => `assets/img/otter-${pose || 'base'}.webp`;
+  /* 캐릭터 포즈·말풍선: 다음 미션 포즈 → 모두 완료 시 마지막 포즈 유지 + 안내 문구 */
+  function heroState() {
+    const m = nextMission();
+    if (m) return { pose: m.pose, tip: `${m.cta} 120${U} 받아요!` };
+    const last = D.missions[D.missions.length - 1];
+    return { pose: last ? last.pose : 'base', tip: '이제 티켓 더 모으러 가볼까요?' };
+  }
+  /* 메인 배경 연출 — 햇살·빛줄기·물결 반짝임·갈매기·물방울 (해달은 정지) */
+  function heroFx() {
+    const r = (a, b) => a + Math.random() * (b - a);
+    const glints = Array.from({ length: 16 }, () =>
+      `<b class="fx-glint" style="left:${r(4, 96).toFixed(1)}%;top:${r(53, 74).toFixed(1)}%;--s:${r(6, 14).toFixed(0)}px;animation-duration:${r(2.2, 4.2).toFixed(2)}s;animation-delay:${(-r(0, 4)).toFixed(2)}s"></b>`).join('');
+    const foams = [[69, 0], [72.5, -3], [76, -6]].map(([t, d]) =>
+      `<b class="fx-foam" style="top:${t}%;animation-delay:${d}s"></b>`).join('');
+    const gull = '<svg viewBox="0 0 24 10"><path d="M1 7Q6 1 12 7Q18 1 23 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const gulls = [[22, 0, 1], [30, -9, .75], [17, -17, .6]].map(([t, d, sc]) =>
+      `<b class="fx-gull" style="top:${t}%;--sc:${sc};animation-delay:${d}s"><i>${gull}</i></b>`).join('');
+    const bubbles = Array.from({ length: 18 }, () => {
+      const z = r(6, 16).toFixed(0);
+      return `<i class="fx-bub" style="left:${r(3, 97).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${r(-24, 24).toFixed(0)}px;animation-duration:${r(5, 9).toFixed(2)}s;animation-delay:${(-r(0, 9)).toFixed(2)}s"></i>`;
+    }).join('');
+    return `<div class="hero__fx" aria-hidden="true"><b class="fx-sun"></b><b class="fx-rays"></b>
+      <div class="fx-scene">${foams}${glints}${gulls}<b class="fx-sweep"></b></div>${bubbles}</div>`;
+  }
+  function refreshHeroChar() {
+    const h = heroState(), img = $('.hero__otter img'), box = $('#heroTip .tip__box');
+    if (img && !img.src.endsWith(OTTER(h.pose))) {
+      const next = new Image(); next.src = OTTER(h.pose);
+      const swap = () => { img.src = next.src; if (!RM.matches) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' }); };
+      next.decode ? next.decode().then(swap, swap) : swap();
+    }
+    if (box && box.textContent !== h.tip) {
+      box.textContent = h.tip;
+      if (!RM.matches) box.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    }
+  }
   function heroCta() {
     const m = nextMission();
     return m
@@ -130,10 +166,16 @@
   }
 
   function viewBenefit() {
-    const slides = D.contents.map((c, i) =>
-      `<button class="slide" data-action="mission" data-id="${c.id}" data-i="${i}"><img src="${c.img}" alt="" loading="lazy">
+    /* 무한 루프 슬라이더: 같은 목록을 COPIES벌 이어 붙이고, 스크롤이 멈추면 가운데 벌로 조용히 되돌린다 */
+    const slide = (c, i, k) => {
+      const clone = k !== SLIDE_MID;
+      return `<button class="slide" data-action="mission" data-id="${c.id}" data-i="${i}"${clone ? ' aria-hidden="true" tabindex="-1"' : ''}><img src="${c.img}" alt="" ${clone ? 'loading="lazy"' : ''}>
         <span class="chip ${state.done.has(c.id) ? 'chip--neutral' : 'chip--solid'}">${state.done.has(c.id) ? '완료' : '참여하기'}</span>
-        <span class="slide__txt"><span class="base-sb">${c.title}</span><span class="sm-m sub">${c.desc}</span></span></button>`).join('');
+        <span class="slide__txt"><span class="base-sb">${c.title}</span><span class="sm-m sub">${c.desc}</span></span></button>`;
+    };
+    const loop = D.contents.length > 1;
+    const slides = (loop ? Array.from({ length: SLIDE_COPIES }, (_, k) => D.contents.map((c, i) => slide(c, i, k)).join('')).join('')
+      : D.contents.map((c, i) => slide(c, i, SLIDE_MID)).join(''));
     const tiles = D.newGames.map((g) =>
       `<button class="tile" data-action="game" data-title="${g.title}"><span class="tile__img"><img src="${g.img}" alt="" loading="lazy"></span><span class="col"><p class="sm-sb c-1">${g.title}</p><p class="xs-m c-4">${g.genre}</p></span></button>`).join('');
     const games = D.games.map((g) =>
@@ -141,7 +183,7 @@
     return {
       bg: 'bg-page', sk: SK.benefit(),
       html: `
-      <section class="band">${secTitle('포인트 받는 콘텐츠', '콘텐츠 이용하고 티켓을 획득하세요!', '', true)}<div class="slider" id="slider">${slides}</div></section>
+      <section class="band">${secTitle('포인트 받는 콘텐츠', '콘텐츠 이용하고 티켓을 획득하세요!', '', true)}<div class="slider${loop ? ' is-loop' : ''}" id="slider">${slides}</div></section>
       <div class="page-pad stagger" style="padding-bottom:32px">
         ${msgbox()}${dailyCard()}${missionCard(D.missions.slice(0, 2), true)}
         <a class="nam" href="#" data-action="toast" data-msg="광고 페이지로 이동해요"><img src="assets/img/ad-icon.jpg" alt=""><div class="col" style="gap:4px"><p class="nam__t">Google Flow Beta</p><p class="nam__d">powered tools for songwriters &amp; producers</p></div></a>
@@ -153,15 +195,34 @@
       </div>`,
       mount(v) {
         const sl = $('#slider', v);
-        const slides = $$('.slide', sl);
-        const center = () => {
+        const slides = $$('.slide', sl), n = D.contents.length;
+        const step = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : 0);
+        const centerOf = (s) => s.offsetLeft + s.offsetWidth / 2;
+        const nearest = () => {
           const mid = sl.scrollLeft + sl.clientWidth / 2;
           let best = 0, bd = 1e9;
-          slides.forEach((s, i) => { const c = s.offsetLeft + s.offsetWidth / 2; const d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } });
-          slides.forEach((s, i) => s.classList.toggle('is-center', i === best));
+          slides.forEach((s, i) => { const d = Math.abs(centerOf(s) - mid); if (d < bd) { bd = d; best = i; } });
+          return best;
         };
-        sl.addEventListener('scroll', () => requestAnimationFrame(center), { passive: true });
-        requestAnimationFrame(() => { slides[1] && slides[1].scrollIntoView({ inline: 'center', block: 'nearest' }); sl.scrollLeft = slides[1] ? slides[1].offsetLeft - (sl.clientWidth - 240) / 2 : 0; center(); });
+        const paint = () => { const b = nearest(); slides.forEach((s, i) => s.classList.toggle('is-center', i === b)); };
+        const goTo = (i) => { sl.scrollLeft = centerOf(slides[i]) - sl.clientWidth / 2; };
+        /* 가운데 벌을 벗어나면 같은 카드의 가운데 벌 위치로 순간 이동(스냅 위치가 같아 눈에 보이지 않음) */
+        const recenter = () => {
+          if (n < 2) return;
+          const b = nearest(), k = Math.floor(b / n);
+          if (k === SLIDE_MID) return;
+          sl.classList.add('is-jump');
+          sl.scrollLeft += (SLIDE_MID - k) * n * step();
+          paint();
+          requestAnimationFrame(() => sl.classList.remove('is-jump'));
+        };
+        let idle;
+        sl.addEventListener('scroll', () => {
+          requestAnimationFrame(paint);
+          clearTimeout(idle); idle = setTimeout(recenter, 160);
+        }, { passive: true });
+        if ('onscrollend' in window) sl.addEventListener('scrollend', () => { clearTimeout(idle); recenter(); });
+        requestAnimationFrame(() => { goTo(n > 1 ? SLIDE_MID * n : 0); paint(); });
         fillDaily(v);
       }
     };
@@ -808,6 +869,7 @@
     $$(`[data-mission="${id}"] .act`).forEach((b) => { b.outerHTML = '<span class="act act--done is-pop">완료</span>'; });
     $$(`.slide[data-id="${id}"] .chip`).forEach((c) => { c.className = 'chip chip--neutral'; c.textContent = '완료'; c.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
     const hero = $('.hero__cta');
+    refreshHeroChar();
     if (hero) { hero.outerHTML = heroCta(); const n = $('.hero__cta'); if (n && !RM.matches) n.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
   }
 
