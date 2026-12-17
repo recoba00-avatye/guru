@@ -1107,13 +1107,17 @@
   let ticking = false;
   addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { header.classList.toggle('is-scrolled', scrollY > 4); ticking = false; }); }, { passive: true });
 
+  /* 오프라인 배너 — 필요할 때만 DOM에 붙인다.
+     (화면 밖에 숨겨 둔 어두운 고정 요소가 있으면 iOS Safari 등이 상태바 색을 그 색으로 물들일 수 있음) */
   const off = document.createElement('div');
   off.className = 'offline'; off.setAttribute('role', 'status');
   off.innerHTML = `${im('st-warncircle')}<span>오프라인이에요. 연결되면 다시 불러올게요</span>`;
-  document.body.append(off);
-  addEventListener('offline', () => off.classList.add('is-on'));
-  addEventListener('online', () => { off.classList.remove('is-on'); toast('다시 연결됐어요', 'toast-check'); });
-  if (!navigator.onLine) off.classList.add('is-on');
+  let offT;
+  const showOffline = () => { clearTimeout(offT); if (!off.isConnected) document.body.append(off); requestAnimationFrame(() => requestAnimationFrame(() => off.classList.add('is-on'))); };
+  const hideOffline = () => { off.classList.remove('is-on'); clearTimeout(offT); offT = setTimeout(() => off.remove(), 500); };
+  addEventListener('offline', showOffline);
+  addEventListener('online', () => { if (!off.isConnected) return; hideOffline(); toast('다시 연결됐어요', 'toast-check'); });
+  if (!navigator.onLine) showOffline();
 
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; const c = $('#installCard'); if (c) c.hidden = false; });
   /* ---------- PWA 업데이트: 새 버전 감지 → 알림 → 안전한 순간에 자동 적용 ---------- */

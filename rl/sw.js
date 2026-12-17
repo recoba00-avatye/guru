@@ -1,5 +1,5 @@
 /* 행운룰렛 서비스워커 — 셸/에셋 캐시 우선, HTML 네트워크 우선 */
-const VERSION = 'rp-v10';
+const VERSION = 'rp-v11';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/app.css',
@@ -9,8 +9,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  // 새 버전은 바로 교체하지 않고 대기 → 앱이 알림을 띄운 뒤 SKIP_WAITING 메시지로 적용
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)));
+  // 새 버전은 바로 교체하지 않고 대기 → 앱이 알림을 띄운 뒤 SKIP_WAITING 메시지로 적용.
+  // 단, 업데이트 알림 기능이 없던 옛 버전(rp-v1~v8)에서 넘어오는 경우엔 알림을 띄울 수 없으니 바로 교체
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => caches.keys()).then((keys) => {
+    const legacy = keys.some((k) => /^rp-v[1-8]$/.test(k));
+    if (legacy) return self.skipWaiting();
+  }));
 });
 
 self.addEventListener('message', (e) => {
