@@ -1,5 +1,5 @@
 /* 행운룰렛 서비스워커 — 셸/에셋 캐시 우선, HTML 네트워크 우선 */
-const VERSION = 'rp-v8';
+const VERSION = 'rp-v9';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/tokens.css', './css/app.css',
@@ -9,7 +9,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // 새 버전은 바로 교체하지 않고 대기 → 앱이 알림을 띄운 뒤 SKIP_WAITING 메시지로 적용
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {

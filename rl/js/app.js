@@ -338,7 +338,7 @@
   function viewRewardDetail(id) {
     const x = D.rewards.find((r) => r.id === id);
     if (!x) return notFound();
-    const info = { '처리 중': '지급을 처리 중... 보통 10분 안에 들어와요', '지급 실패': '하나머니 사정으로 지급이 늦어지고 있어요', '지급 완료': `${CH}로 지급을 마쳤어요` }[x.status];
+    const info = { '처리 중': '지급을 처리 중... 보통 10분 안에 들어와요', '지급 실패': `${CH} 사정으로 지급이 늦어지고 있어요`, '지급 완료': `${CH}로 지급을 마쳤어요` }[x.status];
     return {
       bg: 'bg-lower', sk: SK.detail(),
       cta: { label: '이 내역으로 문의하기', href: '#/my/inquiry/new', vertical: true },
@@ -523,7 +523,7 @@
       sk: SK.detail(),
       cta: { label: '미션 하러 가기', href: '#/benefit' },
       html: `<div class="page-pad stagger" style="padding:12px 16px 32px;gap:24px">
-        <section class="box-brand" style="padding:20px"><h2 class="xl-sb c-1" style="white-space:pre-line">티켓 모아서 룰렛 돌리고\n${CH} 받기</h2><p class="sm-m c-brand">미션 → 티켓 → 룰렛 → 포인트, 4단계면 끝나요</p></section>
+        <section class="box-brand" style="padding:20px"><h2 class="xl-sb c-1" style="white-space:pre-line">티켓 모아서 룰렛 돌리고\n${CH} 포인트 받기</h2><p class="sm-m c-brand">미션 → 티켓 → 룰렛 → 포인트, 4단계면 끝나요</p></section>
         <ol class="col" style="gap:20px">${steps.map(([t, d], i) => `<li class="step"><span class="step__n">${i + 1}</span><div class="col grow" style="gap:4px"><p class="base-sb c-1">${t}</p><p class="sm-m c-2">${d}</p></div></li>`).join('')}</ol>
         <section class="box-lower"><p class="sm-sb c-1">알아두세요</p><p class="xs-m c-2" style="white-space:pre-line">• 광고를 끝까지 봐야 추가 티켓을 받을 수 있어요.
 • 광고 배너를 눌러도 보상은 없어요.
@@ -1116,8 +1116,51 @@
   if (!navigator.onLine) off.classList.add('is-on');
 
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; const c = $('#installCard'); if (c) c.hidden = false; });
+  /* ---------- PWA 업데이트: 새 버전 감지 → 알림 → 안전한 순간에 자동 적용 ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const AUTO_SEC = 5;
+    let reloading = false, upd = null;
+    // 룰렛 회전·팝업/시트·광고·콘텐츠 화면 중에는 기다렸다가 적용
+    const isBusy = () => state.spinning || !!layer.innerHTML || !!$('.cpage');
+    const apply = (w) => {
+      if (reloading) return;
+      upd && upd.classList.add('is-busy');
+      w.postMessage({ type: 'SKIP_WAITING' });
+    };
+    const showUpdate = (w) => {
+      if (upd || reloading) return;
+      upd = document.createElement('div');
+      upd.className = 'upd'; upd.setAttribute('role', 'status');
+      upd.innerHTML = `<div class="upd__main"><span class="upd__ic" aria-hidden="true"></span><span class="upd__txt"><b>새 버전이 준비됐어요</b><small><span class="upd__sec">${AUTO_SEC}</span>초 후 자동으로 업데이트돼요</small></span><button class="upd__btn" type="button">지금 업데이트</button></div><i class="upd__bar" style="animation-duration:${AUTO_SEC}s"></i>`;
+      document.body.appendChild(upd);
+      requestAnimationFrame(() => requestAnimationFrame(() => upd.classList.add('is-on')));
+      $('.upd__btn', upd).onclick = () => apply(w);
+      let left = AUTO_SEC;
+      const timer = setInterval(() => {
+        left = Math.max(0, left - 1);
+        const sec = $('.upd__sec', upd); if (sec) sec.textContent = left;
+        if (left > 0) return;
+        if (isBusy()) { upd.classList.add('is-wait'); $('small', upd).textContent = '지금 하던 걸 마치면 바로 업데이트돼요'; return; }
+        clearInterval(timer); apply(w);
+      }, 1000);
+      // 앱을 내려두면(백그라운드) 바로 적용
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !state.spinning) apply(w); });
+      buzz(10);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((reg) => {
+      const ask = (w) => { if (w && navigator.serviceWorker.controller) showUpdate(w); };
+      if (reg.waiting) ask(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w && w.addEventListener('statechange', () => { if (w.state === 'installed') ask(w); });
+      });
+      // 켜둔 채로 오래 쓰거나 다시 앱으로 돌아올 때 새 버전 확인
+      const check = () => reg.update().catch(() => {});
+      setInterval(check, 30 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      addEventListener('online', check);
+    }).catch(() => {}));
   }
 
   addEventListener('hashchange', route);
