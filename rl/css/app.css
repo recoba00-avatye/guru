@@ -570,3 +570,10 @@ html { background: #e9ecf0; }
 .upd__bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brand, #3b82f6); transform-origin: 0 50%; animation: updBar linear forwards; }
 .upd.is-wait .upd__bar { animation: none; transform: scaleX(0); }
 @keyframes updBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* 상단 숨김 배너가 노치/상태바(safe-area) 영역에 비치던 문제 수정
+   — 숨길 때 safe-area 높이까지 더 올리고, 보이지 않게(visibility) 처리 */
+.offline { width: max-content; max-width: calc(100% - 32px); margin: 0; transform: translate(-50%, calc(-100% - var(--safe-t) - 24px)); visibility: hidden; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s linear var(--dur-slow); }
+.offline.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s; }
+.upd { transform: translateY(calc(-100% - var(--safe-t) - 48px)); visibility: hidden; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s linear var(--dur-slow); }
+.upd.is-on { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease-spring), visibility 0s; }
