@@ -273,8 +273,12 @@ a { color: inherit; text-decoration: none; }
 .wheel__pin { left: 120px !important; width: 40px !important; height: 50px !important; transform-origin: 20px 14px; z-index: 2; }
 .wheel__pin.tick { animation: tick 140ms ease-out; }
 @keyframes tick { 40% { transform: rotate(-16deg); } 100% { transform: none; } }
-.wheel.is-switch { animation: wheelIn 560ms var(--ease-spring); }
-@keyframes wheelIn { from { transform: scale(.86) rotate(-20deg); opacity: .3; } to { transform: none; opacity: 1; } }
+/* 룰렛 판 세트(교체 단위) — 화살표는 세트 밖 */
+.wheel__set { position: absolute; left: 0; top: 0; width: 280px; height: 288px; }
+.wheel__set > img, .wheel__set > div { position: absolute; left: 0; top: 0; width: 280px; height: 288px; max-width: none; }
+.wheel__set.is-out { pointer-events: none; }
+.wheel { transition: opacity 240ms ease-out; }
+.wheel.is-loading { opacity: 0; }
 .rcta { width: 100%; padding: 0 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 /* ---------- 마이 ---------- */
@@ -539,3 +543,14 @@ html { background: #e9ecf0; }
 .slider { position: relative; overscroll-behavior-x: contain; }
 .slider.is-loop { padding-left: 0; padding-right: 0; }
 .slider.is-jump, .slider.is-jump .slide { scroll-snap-type: none; transition: none !important; }
+
+/* 혜택 상단 콘텐츠 카드 (Card/Content Slider 240×248: 이미지 180 + 하단 정보 68) */
+.slide { aspect-ratio: auto; width: 240px; height: 248px; display: flex; flex-direction: column; text-align: left; opacity: 1; transform: none; box-shadow: var(--shadow-slide); }
+.slide.is-center { opacity: 1; }
+.slide__img { display: block; width: 100%; height: 180px; flex: none; overflow: hidden; }
+.slide__img img { width: 100%; height: 100%; object-fit: cover; }
+.slide__body { flex: 1; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fff; }
+.slide__txt { position: static; inset: auto; flex: 1; min-width: 0; padding: 0; background: none; display: flex; flex-direction: column; gap: 0; color: inherit; }
+.slide__txt .base-sb, .slide__txt .sm-m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide:active { transform: scale(.97); }
+.slider { padding-bottom: 16px; }

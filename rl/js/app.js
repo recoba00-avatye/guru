@@ -165,9 +165,10 @@
     /* 무한 루프 슬라이더: 같은 목록을 COPIES벌 이어 붙이고, 스크롤이 멈추면 가운데 벌로 조용히 되돌린다 */
     const slide = (c, i, k) => {
       const clone = k !== SLIDE_MID;
-      return `<button class="slide" data-action="mission" data-id="${c.id}" data-i="${i}"${clone ? ' aria-hidden="true" tabindex="-1"' : ''}><img src="${c.img}" alt="" ${clone ? 'loading="lazy"' : ''}>
-        <span class="chip ${state.done.has(c.id) ? 'chip--neutral' : 'chip--solid'}">${state.done.has(c.id) ? '완료' : '참여하기'}</span>
-        <span class="slide__txt"><span class="base-sb">${c.title}</span><span class="sm-m sub">${c.desc}</span></span></button>`;
+      return `<button class="slide" data-action="mission" data-id="${c.id}" data-i="${i}"${clone ? ' aria-hidden="true" tabindex="-1"' : ''}>
+        <span class="slide__img"><img src="${c.img}" alt="" ${clone ? 'loading="lazy"' : ''}></span>
+        <span class="slide__body"><span class="slide__txt"><span class="base-sb c-1">${c.title}</span><span class="sm-m c-4">${c.desc}</span></span>
+        ${state.done.has(c.id) ? '<span class="act act--done">완료</span>' : '<span class="act act--join">참여하기</span>'}</span></button>`;
     };
     const loop = D.contents.length > 1;
     const slides = (loop ? Array.from({ length: SLIDE_COPIES }, (_, k) => D.contents.map((c, i) => slide(c, i, k)).join('')).join('')
@@ -234,12 +235,19 @@
 
   /* ---------- 룰렛 ---------- */
   const WHEEL = ['5', '10', '50', 'lucky'];
-  const wheelLayers = (v) => `
-    <div class="wheel__disc" id="disc" style="transform:rotate(${state.rot}deg)"><img src="assets/wheel/${v}-disc.svg" alt=""></div>
+  /* 룰렛판 레이어(판·받침·전구·중앙) — 화살표(pin)는 모든 룰렛 공통이라 밖에 고정 */
+  const wheelSet = (v, withId = true) => `<div class="wheel__set" data-v="${v}">
+    <div class="wheel__disc"${withId ? ' id="disc"' : ''} style="transform:rotate(${state.rot}deg)"><img src="assets/wheel/${v}-disc.svg" alt=""></div>
     <img src="assets/wheel/${v}-base.svg" alt="">
     <img class="wheel__bulbs" src="assets/wheel/${v}-bulbs.svg" alt="">
-    <img src="assets/wheel/${v}-center.svg" alt="">
-    <img class="wheel__pin" id="pin" src="assets/wheel/pin.svg" alt="">`;
+    <img src="assets/wheel/${v}-center.svg" alt=""></div>`;
+  const wheelLayers = (v) => `${wheelSet(v)}<img class="wheel__pin" id="pin" src="assets/wheel/pin.svg" alt="">`;
+  /* 룰렛 이미지 미리 디코드 → 바꿀 때 화살표만 먼저 보이는 일 없이 한 번에 */
+  const wheelReady = {};
+  const preloadWheel = (v) => wheelReady[v] || (wheelReady[v] = Promise.all(['disc', 'base', 'bulbs', 'center'].map((k) => {
+    const im = new Image(); im.src = `assets/wheel/${v}-${k}.svg`;
+    return (im.decode ? im.decode() : new Promise((r) => { im.onload = r; })).catch(() => {});
+  })));
   function viewRoulette() {
     const r = D.roulettes[state.rIdx];
     return {
@@ -253,7 +261,12 @@
         <div class="rstage__wheel"><div class="wheel" id="wheel" role="img" aria-label="${r.name}: 40,000, 30, 30, 30, 500, 500, 500, 500 포인트">${wheelLayers(WHEEL[state.rIdx])}</div></div>
         <div class="rcta">${tip('', 'rtip')}<button class="btn btn--primary btn--block" id="spinBtn" data-action="spin"></button></div>
       </div>`,
-      mount() { syncRoulette(); }
+      mount(v) {
+        syncRoulette();
+        const w = $('#wheel', v);
+        if (w && !wheelReady[WHEEL[state.rIdx]]) { w.classList.add('is-loading'); preloadWheel(WHEEL[state.rIdx]).then(() => w.classList.remove('is-loading')); }
+        WHEEL.forEach(preloadWheel);
+      }
     };
   }
   function syncRoulette() {
@@ -812,7 +825,7 @@
   /* 콘텐츠 이동 (데모) — 실제 연동 시 채널사 콘텐츠 URL로 이동 후 복귀 콜백 */
   function openContent(m) {
     return new Promise((res) => {
-      const img = m.img || (D.contents.find((c) => c.id === m.id) || {}).img || 'assets/img/slide-0.jpg';
+      const img = (D.contents.find((c) => c.id === m.id) || {}).img || m.img || 'assets/img/slide-0.jpg';
       openLayer(`<section class="cpage" role="dialog" aria-modal="true" aria-label="${m.title}">
         <header class="app-header"><button class="hd-back" data-act="back" aria-label="돌아가기">${im('ln-back')}</button><h1 class="hd-title">${m.title}</h1></header>
         <div class="cpage__body"><img src="${img}" alt=""><p class="lg-sb c-1">${m.title}</p><p class="sm-m c-3">실제 서비스에서는 이 화면에 콘텐츠가 열려요</p></div>
@@ -863,7 +876,7 @@
 
   function refreshMissionUI(id) {
     $$(`[data-mission="${id}"] .act`).forEach((b) => { b.outerHTML = '<span class="act act--done is-pop">완료</span>'; });
-    $$(`.slide[data-id="${id}"] .chip`).forEach((c) => { c.className = 'chip chip--neutral'; c.textContent = '완료'; c.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
+    $$(`.slide[data-id="${id}"] .act`).forEach((c) => { c.className = 'act act--done is-pop'; c.textContent = '완료'; });
     const hero = $('.hero__cta');
     refreshHeroChar();
     if (hero) { hero.outerHTML = heroCta(); const n = $('.hero__cta'); if (n && !RM.matches) n.animate([{ transform: 'scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
@@ -963,13 +976,45 @@
     if (lb) lb.onclick = async () => { await closeLayer(); switchRoulette(D.roulettes.indexOf(lower)); };
   }
 
+  /* 룰렛 교체: 룰렛 중심을 축으로 원형 라인을 따라 새 판이 시계방향으로 드러나고(페이드 인),
+     기존 판은 같은 라인을 따라 가려지며(페이드 아웃) 사라진다 */
+  let swapSeq = 0;
+  async function swapWheel(w, v) {
+    const seq = ++swapSeq;
+    await preloadWheel(v);
+    if (seq !== swapSeq || !w.isConnected) return;
+    $$('.wheel__set.is-out', w).forEach((x) => x.remove());          // 이전 전환 정리
+    const old = $('.wheel__set', w);
+    if (old) { old.classList.add('is-out'); const d = $('#disc', old); if (d) d.removeAttribute('id'); }
+    const tmp = document.createElement('div'); tmp.innerHTML = wheelSet(v);
+    const next = tmp.firstElementChild;
+    w.insertBefore(next, $('#pin', w));
+    if (RM.matches || !old) { old && old.remove(); return; }
+    const C = 'at 50% 148px', SOFT = 32, DUR = 760;
+    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const mask = (el, css) => { el.style.webkitMaskImage = css; el.style.maskImage = css; };
+    const t0 = performance.now();
+    const frame = (now) => {
+      if (seq !== swapSeq) { old.remove(); mask(next, ''); next.style.opacity = ''; return; }
+      const t = Math.min(1, (now - t0) / DUR), e = ease(t), a = e * (360 + SOFT);
+      mask(next, `conic-gradient(from 0deg ${C}, #000 ${Math.max(0, a - SOFT)}deg, transparent ${a}deg)`);
+      mask(old, `conic-gradient(from 0deg ${C}, transparent ${Math.max(0, a - SOFT)}deg, #000 ${a}deg)`);
+      next.style.opacity = Math.min(1, .2 + e);
+      old.style.opacity = 1 - e;
+      if (t < 1) requestAnimationFrame(frame);
+      else { old.remove(); mask(next, ''); next.style.opacity = ''; }
+    };
+    mask(next, `conic-gradient(from 0deg ${C}, transparent 0deg, transparent 360deg)`);
+    requestAnimationFrame(frame);
+  }
+
   function switchRoulette(i) {
     if (state.spinning || i === state.rIdx) return;
     state.rIdx = i;
     $$('.rtab').forEach((t, k) => { t.classList.toggle('is-active', k === i); t.setAttribute('aria-selected', k === i); });
     const bar = $('.rtabs__bar'); if (bar) bar.style.transform = `translateX(${i * 100}%)`;
     const w = $('#wheel');
-    if (w) { w.innerHTML = wheelLayers(WHEEL[i]); w.classList.remove('is-switch'); void w.offsetWidth; w.classList.add('is-switch'); w.setAttribute('aria-label', `${D.roulettes[i].name}: 40,000, 30, 30, 30, 500, 500, 500, 500 포인트`); }
+    if (w) { swapWheel(w, WHEEL[i]); w.setAttribute('aria-label', `${D.roulettes[i].name}: 40,000, 30, 30, 30, 500, 500, 500, 500 포인트`); }
     syncRoulette();
     const tp = $('#rtip'); if (tp && !RM.matches) tp.animate([{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.34,1.56,.64,1)' });
     buzz(8);

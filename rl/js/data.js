@@ -9,10 +9,13 @@ window.DATA = {
     { id: 'repair', pose: 'repair', title: '통발 수리', cta: '통발 수리하고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-game' },
     { id: 'fortune', pose: 'fortune', title: '운세보기', cta: '운세 보고', desc: '미션완료 시 티켓 1장 지급', icon: 'ms-game' }
   ],
+  /* 혜택 상단 콘텐츠 슬라이더 — 미션 순서와 동일(최대 5개 운영) */
   contents: [
+    { id: 'tube', title: '튜브 고르기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-tube.jpg' },
     { id: 'net', title: '뜰채 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-0.jpg' },
     { id: 'trap', title: '통발 낚시', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-1.jpg' },
-    { id: 'fortune', title: '낚시 운세보기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-2.jpg' }
+    { id: 'repair', title: '통발 수리', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-1.jpg' },
+    { id: 'fortune', title: '운세보기', desc: '미션완료 시 티켓 1장!', img: 'assets/img/slide-2.jpg' }
   ],
   newGames: [
     { title: '사신키우기', genre: 'MMORPG', img: 'assets/img/app-0.jpg' },
