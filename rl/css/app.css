@@ -637,3 +637,9 @@ a, button, [tabindex], input, textarea, select, summary { outline: none; }
 .bridge__cta .btn { height: 56px; border-radius: var(--r-2xl); font-size: 18px; line-height: 28px; font-weight: 600; }
 .app[data-route="bridge"] .bridge { animation: none; }
 .bridge__hero { height: max(358px, min(100vw, 834px) * 358 / 720); }
+
+/* 룰렛판 반응형 크기 — JS가 --s(=크기/280)를 넣고, 내부 레이어는 280×288 좌표 그대로 비율 확대 */
+.wheel { width: calc(280px * var(--s, 1)); height: calc(288px * var(--s, 1)); }
+.rstage__wheel { min-height: calc(32px + 288px * var(--s, 1)); }
+.wheel > .wheel__set { transform-origin: 0 0; scale: var(--s, 1); }
+.wheel > .wheel__pin { left: calc(120px * var(--s, 1)) !important; width: calc(40px * var(--s, 1)) !important; height: calc(50px * var(--s, 1)) !important; transform-origin: calc(20px * var(--s, 1)) calc(14px * var(--s, 1)); }

@@ -330,12 +330,26 @@
       </div>`,
       mount(v) {
         syncRoulette();
+        sizeWheel();
         const w = $('#wheel', v);
         if (w && !wheelReady[WHEEL[state.rIdx]]) { w.classList.add('is-loading'); preloadWheel(WHEEL[state.rIdx]).then(() => w.classList.remove('is-loading')); }
         WHEEL.forEach(preloadWheel);
       }
     };
   }
+  /* 룰렛판 크기: 화면 폭에 비례(360px 화면 = 280px 기준), 최소 280px · 최대 480px.
+     세로 공간이 모자라면(짧은 화면) 남는 높이에 맞춰 줄이되 280px 아래로는 줄이지 않음 */
+  function sizeWheel() {
+    const w = $('#wheel'), st = $('#rstage'); if (!w || !st) return;
+    const appW = Math.min(innerWidth, 834);
+    const cta = $('.rcta', st), tab = $('.tabbar');
+    const top = st.getBoundingClientRect().top + scrollY;
+    const availH = innerHeight - top - (cta ? cta.offsetHeight : 90) - (tab ? tab.offsetHeight : 0) - 32 - 40;
+    const px = Math.max(280, Math.min(480, appW * 280 / 360, availH * 280 / 288));
+    w.style.setProperty('--s', (px / 280).toFixed(4));
+  }
+  addEventListener('resize', () => { if ($('#wheel')) sizeWheel(); }, { passive: true });
+
   function syncRoulette() {
     const r = D.roulettes[state.rIdx];
     const box = $('#rtip .tip__box'), btn = $('#spinBtn');
